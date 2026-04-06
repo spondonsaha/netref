@@ -162,7 +162,7 @@ main{min-width:0;}
   <div class="hrow">
     <div class="logo">
       <h1>NET<span>REF</span></h1>
-      <p>CCNA Field Reference — v2.1 — IOS 15.x+</p>
+      <p>CCNA Field Reference — v4.0 — IOS 15.x+</p>
     </div>
     <input type="text" id="search" placeholder="Search commands, concepts, keywords…">
     <div class="tog-wrap">
@@ -189,6 +189,12 @@ main{min-width:0;}
     <a href="#portsec">Port Security</a>
     <a href="#ipv6">IPv6</a>
     <a href="#wireless">Wireless</a>
+    <a href="#devices">Devices</a>
+    <a href="#etherchannel">EtherChannel</a>
+    <a href="#ntp">NTP/Syslog</a>
+    <a href="#subnet">Subnetting</a>
+    <a href="#interview">Interview Q&amp;A</a>
+    <a href="#scenarios">Scenarios</a>
     <a href="#tsht">Troubleshoot</a>
   </nav>
 </header>
@@ -214,7 +220,15 @@ main{min-width:0;}
       <a href="#portsec" class="toc-a"><span class="dot" style="background:#ffd764"></span>Port Security</a>
       <a href="#ipv6" class="toc-a"><span class="dot" style="background:#4fc3f7"></span>IPv6</a>
       <a href="#wireless" class="toc-a"><span class="dot" style="background:#ffab64"></span>Wireless</a>
-      <a href="#tsht" class="toc-a"><span class="dot" style="background:#ff6b8a"></span>Troubleshoot</a>
+      <div class="toc-gl">— Operations</div>
+      <a href="#devices" class="toc-a"><span class="dot" style="background:#60c8f0"></span>Device Configs</a>
+      <a href="#etherchannel" class="toc-a"><span class="dot" style="background:#bb86fc"></span>EtherChannel</a>
+      <a href="#ntp" class="toc-a"><span class="dot" style="background:#40e0c8"></span>NTP / Syslog</a>
+      <a href="#subnet" class="toc-a"><span class="dot" style="background:#a0e060"></span>Subnetting Ref</a>
+      <div class="toc-gl">— Prep & Practice</div>
+      <a href="#interview" class="toc-a"><span class="dot" style="background:#bb86fc"></span>Interview Q&amp;A</a>
+      <a href="#scenarios" class="toc-a"><span class="dot" style="background:#ff6b8a"></span>Scenarios</a>
+      <a href="#tsht" class="toc-a"><span class="dot" style="background:#ff9090"></span>Troubleshoot</a>
     </div>
   </aside>
 
@@ -904,10 +918,1371 @@ main{min-width:0;}
   </div>
 </section>
 
+<!-- ════════ COMMON DEVICE CONFIGS ════════ -->
+<section class="sec" id="devices">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#001828;">🖥</div>
+    <div><h2>Common Device Configurations</h2><p>end devices, printers, servers, access points — what to configure and how</p></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">PC / Host</span>
+      <div class="card-info"><div class="card-title">PC / Workstation — IP Settings</div><div class="card-sub">What every end device needs: IP, subnet, gateway, DNS — static or DHCP</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Minimum Required on Every Host</label><p>IP address, subnet mask, default gateway (router IP), DNS server. Miss any one of these and specific types of connectivity break — e.g. no DNS = names don't resolve but IP pings still work.</p></div>
+        <div class="mb"><label style="color:var(--teal)">DHCP vs Static</label><p>Workstations → DHCP. Servers, printers, routers, switches, APs → Static. Static IPs should be in the excluded range of your DHCP server so there's no conflict.</p></div>
+        <div class="mb"><label style="color:var(--green)">How to verify (Windows)</label><p>ipconfig /all — shows all settings. ipconfig /release + /renew — re-request DHCP. nslookup google.com — test DNS. ping 8.8.8.8 — test internet. ping gateway — test L3.</p></div>
+        <div class="mb"><label style="color:var(--accent)">How to verify (Linux/Mac)</label><p>ip addr show / ifconfig. ip route show — check default gateway. cat /etc/resolv.conf — check DNS. ping -c4 8.8.8.8. traceroute 8.8.8.8.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Static IP — Windows (cmd as admin)</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">:: Set static IP on Windows NIC</span>
+netsh interface ip set address "Ethernet" static 192.168.10.50 255.255.255.0 192.168.10.1
+netsh interface ip set dns "Ethernet" static 8.8.8.8
+netsh interface ip add dns "Ethernet" 8.8.4.4 index=2
+
+<span class="cm">:: Re-enable DHCP</span>
+netsh interface ip set address "Ethernet" dhcp
+netsh interface ip set dns "Ethernet" dhcp
+
+<span class="cm">:: Verify</span>
+ipconfig /all
+ping 192.168.10.1</code>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Static IP — Linux (nmcli / ip command)</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm"># Modern Linux (NetworkManager)</span>
+nmcli con mod "Wired connection 1" ipv4.addresses 192.168.10.50/24
+nmcli con mod "Wired connection 1" ipv4.gateway 192.168.10.1
+nmcli con mod "Wired connection 1" ipv4.dns "8.8.8.8 8.8.4.4"
+nmcli con mod "Wired connection 1" ipv4.method manual
+nmcli con up "Wired connection 1"
+
+<span class="cm"># Quick temp assignment (not persistent)</span>
+ip addr add 192.168.10.50/24 dev eth0
+ip route add default via 192.168.10.1
+echo "nameserver 8.8.8.8" > /etc/resolv.conf</code>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-glob">Server</span>
+      <div class="card-info"><div class="card-title">Server Configuration Best Practices</div><div class="card-sub">Servers always get static IPs, must be in DHCP exclusion range, have a DNS entry</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Why static for servers?</label><p>Servers need a predictable, unchanging IP. Clients (PCs, other servers) refer to them by IP or hostname. If the IP changes, all those references break. ALWAYS static for: DNS servers, DHCP servers, file servers, web servers, RADIUS.</p></div>
+        <div class="mb"><label style="color:var(--teal)">DNS record needed</label><p>Every server should have a DNS A record (hostname → IP) and a PTR record (IP → hostname) in your DNS server. This allows name-based access and proper logging.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Cisco IOS — Acting as a Stub DNS Server (for labs)</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! Make router respond to DNS queries (useful in labs / small deployments)</span>
+<span class="pr">R1(config)# </span><span class="kw">ip dns server</span>
+<span class="pr">R1(config)# </span><span class="kw">ip domain-lookup</span>
+<span class="pr">R1(config)# </span><span class="kw">ip name-server</span> <span class="val">8.8.8.8</span>           <span class="cm">! forward unknown queries upstream</span>
+<span class="cm">! Static hostname records on router</span>
+<span class="pr">R1(config)# </span><span class="kw">ip host</span> <span class="val">fileserver.company.local</span> <span class="val">192.168.10.50</span>
+<span class="pr">R1(config)# </span><span class="kw">ip host</span> <span class="val">webserver.company.local</span> <span class="val">192.168.10.80</span>
+<span class="pr">R1(config)# </span><span class="kw">ip host</span> <span class="val">R2</span> <span class="val">10.0.0.2</span>
+<span class="pr">R1# </span><span class="kw">show hosts</span>
+<span class="pr">R1# </span><span class="kw">ping fileserver.company.local</span></code>
+      </div>
+      <div class="tip">In real deployments, run a dedicated DNS server (Windows DNS, BIND9, or Pi-hole). The IOS "ip dns server" is fine for labs but not production scale.</div>
+    </div></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">Printer</span>
+      <div class="card-info"><div class="card-title">Network Printer Configuration</div><div class="card-sub">Static IP, correct VLAN, bidirectional port open — common gotchas</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">What to configure</label><p>Printers need: static IP (never DHCP), subnet mask, default gateway, DNS (for email/scan features). Set via the printer's web UI (browse to its IP) or front panel.</p></div>
+        <div class="mb"><label style="color:var(--red)">Most common issue</label><p>Printer on wrong VLAN — PC is on VLAN 10 but printer is on VLAN 1 (untagged default). Clients can't reach it. Confirm the switch port the printer connects to is set to the correct access VLAN.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Switch Port for a Network Printer</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! Printer connects to fa0/24 — put on VLAN 10 (same as users who print)</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">fa0/24</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">description</span> <span class="val">HP-LaserJet-Floor2</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport mode access</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport access vlan</span> <span class="val">10</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">spanning-tree portfast</span>           <span class="cm">! end device — safe here</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">spanning-tree bpduguard enable</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">! Add printer to DHCP exclusion (if not static on printer itself)</span>
+<span class="pr">R1(config)# </span><span class="kw">ip dhcp excluded-address</span> <span class="val">192.168.10.50</span>
+
+<span class="cm">! Optional: create DHCP reservation by MAC</span>
+<span class="pr">R1(config)# </span><span class="kw">ip dhcp pool</span> <span class="val">PRINTER-HP</span>
+<span class="pr">R1(config-dhcp)# </span><span class="kw">host</span> <span class="val">192.168.10.50 255.255.255.0</span>
+<span class="pr">R1(config-dhcp)# </span><span class="kw">hardware-address</span> <span class="val">00a0.c9d2.4b30</span>
+<span class="pr">R1(config-dhcp)# </span><span class="kw">client-name</span> <span class="val">HP-Floor2</span>
+<span class="pr">R1(config-dhcp)# </span><span class="kw">default-router</span> <span class="val">192.168.10.1</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-new">AP / WAP</span>
+      <div class="card-info"><div class="card-title">Wireless Access Point Setup</div><div class="card-sub">Management VLAN for AP, trunk to switch, SSID-to-VLAN mapping</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Autonomous AP (standalone)</label><p>AP managed directly via web UI or CLI. Each AP configured individually. Simple but doesn't scale. Connect AP to a switch trunk port so it can serve multiple SSIDs on different VLANs.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Controller-based (WLC)</label><p>Cisco WLC manages all APs centrally. APs use CAPWAP tunnel to WLC. APs need to reach WLC — ensure routing is correct. Used in enterprise. LWAPP is older — CAPWAP is current standard.</p></div>
+        <div class="mb"><label style="color:var(--green)">SSID to VLAN mapping</label><p>Each SSID maps to a VLAN. Corporate SSID → VLAN 10 (employees). Guest SSID → VLAN 30 (internet only, isolated). IoT SSID → VLAN 40 (restricted). Done in AP or WLC config.</p></div>
+        <div class="mb"><label style="color:var(--accent)">Switch port for AP</label><p>The switch port connecting to an AP should be a TRUNK (not access) so the AP can pass multiple VLANs for multiple SSIDs. Management VLAN should be the native VLAN.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Switch Port for an Access Point</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! AP connects to gi0/10 — needs trunk for multiple SSIDs</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">gi0/10</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">description</span> <span class="val">AP-Floor1-CiscoAP2802</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport mode trunk</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk native vlan</span> <span class="val">99</span>           <span class="cm">! AP management</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk allowed vlan</span> <span class="val">10,20,30,99</span> <span class="cm">! allowed SSIDs</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">spanning-tree portfast trunk</span>               <span class="cm">! faster STP on uplink</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport nonegotiate</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">! PoE check — if AP is powered by switch (PoE/PoE+)</span>
+<span class="pr">SW1# </span><span class="kw">show power inline</span> <span class="val">gi0/10</span>
+<span class="pr">SW1# </span><span class="kw">show power inline</span></code>
+      </div>
+      <div class="note">If the AP is getting power via PoE but not connecting — check the native VLAN. The AP's management traffic travels untagged on the native VLAN. Mismatch = AP can't talk to WLC or get DHCP.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ ETHERCHANNEL ════════ -->
+<section class="sec" id="etherchannel">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#1a0a20;">⚡</div>
+    <div><h2>EtherChannel (Port Aggregation)</h2><p>LACP, PAgP, static — bundle links for bandwidth and redundancy</p></div>
+  </div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">EtherChannel</span>
+      <div class="card-info"><div class="card-title">EtherChannel — LACP / PAgP / Static</div><div class="card-sub">Combine 2–8 physical links into one logical link — more bandwidth, automatic failover</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">What is EtherChannel?</label><p>Groups multiple parallel physical links between two switches into one logical link (Port-channel). Adds bandwidth (2×, 4×, 8× the single link speed) and provides redundancy. STP sees it as ONE link, so no ports get blocked.</p></div>
+        <div class="mb"><label style="color:var(--teal)">LACP vs PAgP vs Static</label><p>LACP (802.3ad) = open standard, works with any vendor. PAgP = Cisco proprietary. Static (mode on) = no negotiation, fastest. Use LACP in production for compatibility. Both sides must use same protocol.</p></div>
+        <div class="mb"><label style="color:var(--red)">Requirements — must match</label><p>Speed, duplex, allowed VLANs, native VLAN, trunking mode, STP settings must MATCH on all member ports. Mismatch = EtherChannel won't form. Check with "show etherchannel summary".</p></div>
+        <div class="mb"><label style="color:var(--green)">Load balancing methods</label><p>src-mac, dst-mac, src-dst-mac, src-ip, dst-ip, src-dst-ip. Default = src-mac. Use src-dst-ip for best distribution in routed networks. Set with "port-channel load-balance".</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">EtherChannel — LACP (Recommended)</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! SW1 side — active initiates negotiation</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface range</span> <span class="val">gi0/1-2</span>
+<span class="pr">SW1(config-if-range)# </span><span class="kw">channel-group</span> <span class="val">1</span> <span class="kw">mode active</span>     <span class="cm">! LACP active</span>
+<span class="pr">SW1(config-if-range)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">! Configure the logical port-channel interface</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface port-channel</span> <span class="val">1</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport mode trunk</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk native vlan</span> <span class="val">99</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk allowed vlan</span> <span class="val">10,20,99</span>
+
+<span class="cm">! SW2 side — passive responds but won't initiate</span>
+<span class="pr">SW2(config)# </span><span class="kw">interface range</span> <span class="val">gi0/1-2</span>
+<span class="pr">SW2(config-if-range)# </span><span class="kw">channel-group</span> <span class="val">1</span> <span class="kw">mode passive</span>    <span class="cm">! LACP passive</span>
+<span class="pr">SW2(config-if-range)# </span><span class="kw">no shutdown</span>
+<span class="pr">SW2(config)# </span><span class="kw">interface port-channel</span> <span class="val">1</span>
+<span class="pr">SW2(config-if)# </span><span class="kw">switchport mode trunk</span>
+<span class="pr">SW2(config-if)# </span><span class="kw">switchport trunk native vlan</span> <span class="val">99</span>
+<span class="pr">SW2(config-if)# </span><span class="kw">switchport trunk allowed vlan</span> <span class="val">10,20,99</span>
+
+<span class="cm">! Load balance method (global)</span>
+<span class="pr">SW1(config)# </span><span class="kw">port-channel load-balance src-dst-ip</span>
+
+<span class="cm">! Verify</span>
+<span class="pr">SW1# </span><span class="kw">show etherchannel summary</span>             <span class="cm">! P=bundled, I=individual, D=down</span>
+<span class="pr">SW1# </span><span class="kw">show etherchannel port-channel</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces port-channel 1</span>
+<span class="pr">SW1# </span><span class="kw">show lacp neighbor</span></code>
+      </div>
+      <div class="note">Configure the Port-channel interface FIRST, then add member ports. If you configure the physical ports first, they may go into error state if settings mismatch the port-channel. Always check "show etherchannel summary" — "SU" = success, "D" = down problem.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ NTP & SYSLOG ════════ -->
+<section class="sec" id="ntp">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#001a1a;">🕐</div>
+    <div><h2>NTP, Syslog & SNMP</h2><p>time synchronization, centralized logging, monitoring — essential for ops</p></div>
+  </div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-glob">NTP</span>
+      <div class="card-info"><div class="card-title">NTP — Network Time Protocol</div><div class="card-sub">Synchronized clocks = accurate logs — critical for security forensics and debugging</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Why NTP matters</label><p>When clocks are off, log correlation breaks. Firewall shows event at 10:01, router shows 09:53, switch shows 10:07 — impossible to reconstruct what happened. All devices must sync to same NTP server.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Stratum levels</label><p>Stratum 0 = atomic clocks. Stratum 1 = directly connected to S0. Stratum 2 = syncs to S1 server. Cisco default stratum = 8 when acting as master. Lower stratum = more accurate.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">NTP Client & Master Configuration</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! Configure router as NTP client (syncs to public servers)</span>
+<span class="pr">R1(config)# </span><span class="kw">ntp server</span> <span class="val">pool.ntp.org</span>
+<span class="pr">R1(config)# </span><span class="kw">ntp server</span> <span class="val">time.google.com</span>
+<span class="pr">R1(config)# </span><span class="kw">ntp server</span> <span class="val">216.239.35.0</span>             <span class="cm">! Google NTP IP</span>
+
+<span class="cm">! Set timezone (important for logs)</span>
+<span class="pr">R1(config)# </span><span class="kw">clock timezone</span> <span class="val">UTC 0</span>
+<span class="pr">R1(config)# </span><span class="kw">clock timezone</span> <span class="val">EST -5</span>               <span class="cm">! US Eastern</span>
+<span class="pr">R1(config)# </span><span class="kw">clock summer-time EDT recurring</span>
+
+<span class="cm">! Router acts as NTP master for internal devices (lab / fallback)</span>
+<span class="pr">R1(config)# </span><span class="kw">ntp master</span> <span class="val">5</span>                        <span class="cm">! stratum 5</span>
+
+<span class="cm">! Switches/routers sync from R1</span>
+<span class="pr">SW1(config)# </span><span class="kw">ntp server</span> <span class="val">192.168.99.1</span>
+<span class="pr">SW1(config)# </span><span class="kw">ntp update-calendar</span>                <span class="cm">! sync hardware clock</span>
+
+<span class="cm">! Verify</span>
+<span class="pr">R1# </span><span class="kw">show ntp status</span>
+<span class="pr">R1# </span><span class="kw">show ntp associations</span>
+<span class="pr">R1# </span><span class="kw">show clock detail</span></code>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Syslog — Centralized Logging</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! Send logs to syslog server (Graylog, Splunk, syslog-ng, etc.)</span>
+<span class="pr">R1(config)# </span><span class="kw">logging host</span> <span class="val">192.168.10.100</span>
+<span class="pr">R1(config)# </span><span class="kw">logging trap</span> <span class="val">informational</span>           <span class="cm">! level 6 — recommended</span>
+<span class="pr">R1(config)# </span><span class="kw">logging source-interface</span> <span class="val">Loopback0</span>   <span class="cm">! consistent source IP</span>
+<span class="pr">R1(config)# </span><span class="kw">logging on</span>
+<span class="pr">R1(config)# </span><span class="kw">service timestamps log datetime msec</span>  <span class="cm">! include timestamps</span>
+<span class="pr">R1(config)# </span><span class="kw">service timestamps debug datetime msec</span>
+
+<span class="cm">! Syslog severity levels (0=emergencies, 7=debugging)</span>
+<span class="cm">! 0-emerg 1-alert 2-crit 3-err 4-warn 5-notif 6-info 7-debug</span>
+
+<span class="cm">! Verify</span>
+<span class="pr">R1# </span><span class="kw">show logging</span>
+<span class="pr">R1# </span><span class="kw">show logging | include ERROR</span></code>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">SNMP — Basic Monitoring Setup</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! SNMPv2c (simple, widely supported)</span>
+<span class="pr">R1(config)# </span><span class="kw">snmp-server community</span> <span class="val">public</span> <span class="kw">RO</span>      <span class="cm">! read-only (monitoring)</span>
+<span class="pr">R1(config)# </span><span class="kw">snmp-server community</span> <span class="val">private</span> <span class="kw">RW</span>     <span class="cm">! read-write (dangerous — restrict!)</span>
+<span class="pr">R1(config)# </span><span class="kw">snmp-server location</span> <span class="val">DataCenter-Rack3</span>
+<span class="pr">R1(config)# </span><span class="kw">snmp-server contact</span> <span class="val"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="96f7f2fbfff8d6f5f9fbe6f7f8efb8f5f9fb">[email&#160;protected]</a></span>
+<span class="pr">R1(config)# </span><span class="kw">snmp-server host</span> <span class="val">192.168.10.100</span> <span class="kw">version</span> <span class="val">2c</span> <span class="val">public</span>
+
+<span class="cm">! SNMPv3 (secure — use in production)</span>
+<span class="pr">R1(config)# </span><span class="kw">snmp-server group</span> <span class="val">NETOPS</span> <span class="kw">v3 priv</span>
+<span class="pr">R1(config)# </span><span class="kw">snmp-server user</span> <span class="val">netadmin</span> <span class="val">NETOPS</span> <span class="kw">v3 auth sha</span> <span class="val">AuthPass123</span> <span class="kw">priv aes 128</span> <span class="val">PrivPass123</span>
+
+<span class="pr">R1# </span><span class="kw">show snmp</span>
+<span class="pr">R1# </span><span class="kw">show snmp community</span></code>
+      </div>
+      <div class="note">Never use SNMPv2c "public/private" community strings in production — they're plain text. Use SNMPv3 with auth+priv mode and restrict with ACLs.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ SUBNETTING REFERENCE ════════ -->
+<section class="sec" id="subnet">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#100a20;">🧮</div>
+    <div><h2>Subnetting Quick Reference</h2><p>cidr notation, usable hosts formula, common subnets — instant lookup</p></div>
+  </div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Subnetting</span>
+      <div class="card-info"><div class="card-title">IPv4 Subnet Cheat Table</div><div class="card-sub">CIDR → mask → hosts formula: 2ⁿ-2 where n = host bits</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <table class="rt">
+        <tr><th>CIDR</th><th>Subnet Mask</th><th>Wildcard</th><th>Hosts</th><th>Typical Use</th></tr>
+        <tr><td>/30</td><td>255.255.255.252</td><td>0.0.0.3</td><td>2</td><td>Point-to-point WAN links</td></tr>
+        <tr><td>/29</td><td>255.255.255.248</td><td>0.0.0.7</td><td>6</td><td>Small server cluster</td></tr>
+        <tr><td>/28</td><td>255.255.255.240</td><td>0.0.0.15</td><td>14</td><td>Small office segment</td></tr>
+        <tr><td>/27</td><td>255.255.255.224</td><td>0.0.0.31</td><td>30</td><td>Small department</td></tr>
+        <tr><td>/26</td><td>255.255.255.192</td><td>0.0.0.63</td><td>62</td><td>Medium segment</td></tr>
+        <tr><td>/25</td><td>255.255.255.128</td><td>0.0.0.127</td><td>126</td><td>Large department</td></tr>
+        <tr><td>/24</td><td>255.255.255.0</td><td>0.0.0.255</td><td>254</td><td>Standard LAN (most common)</td></tr>
+        <tr><td>/23</td><td>255.255.254.0</td><td>0.0.1.255</td><td>510</td><td>Large LAN</td></tr>
+        <tr><td>/22</td><td>255.255.252.0</td><td>0.0.3.255</td><td>1022</td><td>Campus segment</td></tr>
+        <tr><td>/21</td><td>255.255.248.0</td><td>0.0.7.255</td><td>2046</td><td>Building block</td></tr>
+        <tr><td>/20</td><td>255.255.240.0</td><td>0.0.15.255</td><td>4094</td><td>Large site</td></tr>
+        <tr><td>/16</td><td>255.255.0.0</td><td>0.0.255.255</td><td>65534</td><td>Class B / enterprise block</td></tr>
+        <tr><td>/8</td><td>255.0.0.0</td><td>0.255.255.255</td><td>16M+</td><td>Class A / ISP allocation</td></tr>
+      </table>
+      <div class="cmd"><div class="cmd-lbl">Subnetting Math — The Formula You Need</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">Usable Hosts  = 2^(host bits) - 2
+Network bits  = CIDR prefix  (e.g. /24 = 24 network bits)
+Host bits     = 32 - prefix  (e.g. /24 = 8 host bits)
+
+Example: 192.168.10.0/26
+  Host bits = 32 - 26 = 6
+  Usable hosts = 2^6 - 2 = 62
+  Block size = 256 - 192 = 64  (192 = last octet of mask)
+  Subnets: .0, .64, .128, .192
+  First usable: .1 | Last usable: .62 | Broadcast: .63
+
+Common wildcard masks for ACLs:
+  host       = 0.0.0.0        (exact match)
+  /24 subnet = 0.0.0.255
+  /23 subnet = 0.0.1.255
+  /22 subnet = 0.0.3.255
+  any        = 255.255.255.255</span></code>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ INTERVIEW PREP ════════ -->
+<section class="sec" id="interview">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#1a0a2a;">🎯</div>
+    <div><h2>Interview Prep — Definitions & Core Concepts</h2><p>osi model, tcp/ip, routing, switching — simple words, real answers</p></div>
+  </div>
+
+  <!-- OSI Model -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is the OSI Model? Explain each layer.</div><div class="card-sub">One of the most common interview questions — know this cold</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>The OSI model is a 7-layer framework that describes how data travels from one device to another across a network. Each layer has a specific job. Think of it as a postal system — each department handles one part of sending a letter.</p></div>
+      <table class="rt">
+        <tr><th>#</th><th>Layer</th><th>Job (Simple)</th><th>Protocols / Examples</th><th>Device</th></tr>
+        <tr><td>7</td><td style="color:var(--purple)">Application</td><td>What the user sees — web, email, file transfer</td><td>HTTP, HTTPS, FTP, DNS, SMTP, SSH</td><td>Host</td></tr>
+        <tr><td>6</td><td style="color:var(--purple)">Presentation</td><td>Translates data — encryption, compression, encoding</td><td>SSL/TLS, JPEG, ASCII, MP4</td><td>Host</td></tr>
+        <tr><td>5</td><td style="color:var(--purple)">Session</td><td>Manages sessions — starts, maintains, ends connections</td><td>NetBIOS, RPC, SQL sessions</td><td>Host</td></tr>
+        <tr><td>4</td><td style="color:var(--teal)">Transport</td><td>Reliable or fast delivery — segments data, ports</td><td>TCP (reliable), UDP (fast)</td><td>Host</td></tr>
+        <tr><td>3</td><td style="color:var(--orange)">Network</td><td>Logical addressing and routing between networks</td><td>IP, ICMP, OSPF, ARP (sort of)</td><td>Router</td></tr>
+        <tr><td>2</td><td style="color:var(--yellow)">Data Link</td><td>MAC addressing, frames, error detection on local link</td><td>Ethernet, 802.11, VLANs, STP</td><td>Switch</td></tr>
+        <tr><td>1</td><td style="color:var(--green)">Physical</td><td>Actual bits — cables, voltages, signals</td><td>RJ45, fiber, copper, Wi-Fi radio</td><td>Hub/cable</td></tr>
+      </table>
+      <div class="tip">Memory trick: "All People Seem To Need Data Processing" (Application → Physical top-down) or "Please Do Not Throw Sausage Pizza Away" (Physical → Application bottom-up).</div>
+      <div class="mb" style="margin-top:10px;"><label style="color:var(--green)">Follow-up: TCP vs UDP?</label><p>TCP = reliable, ordered, connection-oriented. Does a 3-way handshake (SYN → SYN-ACK → ACK). Used for HTTP, SSH, FTP — when accuracy matters. UDP = fire-and-forget, no guarantee. Used for DNS, DHCP, video streaming, VoIP — when speed matters more than perfection.</p></div>
+    </div></div>
+  </div>
+
+  <!-- TCP/IP -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is TCP/IP and how does it differ from OSI?</div><div class="card-sub">TCP/IP is what the real internet actually uses — 4 layers, not 7</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>OSI is a theoretical model for teaching. TCP/IP is the practical model that the real internet uses. TCP/IP has 4 layers that roughly map to OSI's 7. Both describe the same process, just differently.</p></div>
+      <table class="rt">
+        <tr><th>TCP/IP Layer</th><th>Maps to OSI</th><th>What happens here</th></tr>
+        <tr><td style="color:var(--purple)">Application</td><td>7 + 6 + 5</td><td>User-facing protocols: HTTP, DNS, FTP, SSH, SMTP</td></tr>
+        <tr><td style="color:var(--teal)">Transport</td><td>4</td><td>TCP (reliable) or UDP (fast) — ports, segments</td></tr>
+        <tr><td style="color:var(--orange)">Internet</td><td>3</td><td>IP addressing, routing, ICMP (ping)</td></tr>
+        <tr><td style="color:var(--green)">Network Access</td><td>2 + 1</td><td>Ethernet, MAC addresses, physical media</td></tr>
+      </table>
+      <div class="mb" style="margin-top:10px;"><label style="color:var(--green)">Follow-up: What is encapsulation?</label><p>As data travels down the layers, each layer wraps the data with its own header (and sometimes trailer). At Layer 4: segment. Layer 3: packet. Layer 2: frame. Layer 1: bits. The receiving end unwraps (de-encapsulates) layer by layer.</p></div>
+    </div></div>
+  </div>
+
+  <!-- Router -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-rtr">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What does a router do? How does it decide where to send a packet?</div><div class="card-sub">Layer 3 device — routes between networks using IP addresses</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>A router connects different networks. When a packet arrives, the router looks at the destination IP address and checks its routing table to decide which interface to send it out. It's like a post office — reads the address on the envelope and picks the right delivery truck.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Routing table priority</label><p>1. Longest prefix match wins (most specific route). /28 beats /24 beats /0. 2. If same prefix length, lowest Administrative Distance wins. 3. If same AD, lowest metric wins.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Router vs Switch</label><p>Switch = Layer 2, uses MAC addresses, connects devices on same network. Router = Layer 3, uses IP addresses, connects different networks. L3 switch does both.</p></div>
+        <div class="mb"><label style="color:var(--green)">What is a default gateway?</label><p>The router's IP address that a host sends packets to when the destination is outside its own subnet. If no other route matches, the host sends to the gateway and lets the router figure it out.</p></div>
+        <div class="mb"><label style="color:var(--orange)">Administrative Distance</label><p>Trust level of a routing source. Connected=0 (trust fully). Static=1. EIGRP=90. OSPF=110. RIP=120. Lower = more trusted. If two protocols know a route, lower AD wins.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Switch -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">How does a switch work? What is a MAC address table?</div><div class="card-sub">Layer 2 device — learns, floods, filters and forwards based on MAC</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>A switch learns which device (MAC address) is on which port, and only sends frames to the right port — not to everyone. This is smarter than a hub which broadcasts to every port.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">How switch learns MACs</label><p>1. Frame arrives on port. 2. Switch reads SOURCE MAC and adds it to MAC table with port number. 3. Checks if DESTINATION MAC is in table. 4. If yes → forward to that port only. 5. If no → flood to all ports except source (unknown unicast flood).</p></div>
+        <div class="mb"><label style="color:var(--teal)">Broadcast domain vs Collision domain</label><p>Each switch port = its own collision domain (full duplex). All ports on same VLAN = same broadcast domain. A router (or VLAN boundary) separates broadcast domains. More VLANs = smaller broadcast domains = better performance.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- OSPF -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-rtr">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is OSPF and how does it work?</div><div class="card-sub">Link-state protocol — every router knows the full map and calculates best path</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>OSPF is a routing protocol where every router shares information about its directly connected links with all other routers. Each router builds a complete map of the network (called LSDB) and runs Dijkstra's algorithm to find the shortest/cheapest path to every destination. It's like Google Maps — every router has the same map and independently calculates its own best route.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">How OSPF forms neighbors</label><p>1. Routers send Hello packets on each interface. 2. Routers with matching Hello/Dead timers, area ID, subnet, and auth form adjacency. 3. They exchange LSAs (link state advertisements). 4. When LSDB is identical = Full state. 5. SPF runs and routes appear.</p></div>
+        <div class="mb"><label style="color:var(--teal)">What is DR/BDR?</label><p>On Ethernet (multi-access networks), all routers would flood LSAs to each other — too much traffic. So OSPF elects a Designated Router (DR) and Backup DR (BDR). All other routers only exchange LSAs with DR/BDR, not each other. Reduces LSA flooding.</p></div>
+        <div class="mb"><label style="color:var(--green)">OSPF metric = Cost</label><p>Cost = Reference Bandwidth / Interface Bandwidth. Default ref = 100 Mbps. FastEthernet (100M) = cost 1. Serial (1.5M) = cost 64. Lower cost = preferred path. Always set "auto-cost reference-bandwidth 1000" if using GigE.</p></div>
+        <div class="mb"><label style="color:var(--orange)">Why use OSPF over static?</label><p>OSPF automatically adapts when a link fails — finds alternative path within seconds. Static routes need manual update. OSPF scales to large networks. Static routes only work for simple/small topologies.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- VLAN -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is a VLAN? Why do we use them?</div><div class="card-sub">Logical network segmentation — security, performance, organization</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>A VLAN is a way to logically split one physical switch into multiple separate networks. Devices in different VLANs cannot talk to each other without going through a router — even if they're on the same physical switch.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Why VLANs?</label><p>Security: HR and Finance can't talk to each other by accident. Performance: smaller broadcast domains = less noise. Flexibility: group users by role, not physical location. Cost: one switch serves multiple departments.</p></div>
+        <div class="mb"><label style="color:var(--teal)">What is a trunk?</label><p>A trunk is a link between switches that carries traffic for multiple VLANs simultaneously. It uses 802.1Q tags (a 4-byte label added to each frame) to identify which VLAN each frame belongs to. Without a trunk, you'd need a separate cable per VLAN between switches.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- NAT -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-glob">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is NAT? What problem does it solve?</div><div class="card-sub">Network Address Translation — allows private IPs to reach the internet</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>NAT translates private IP addresses (like 192.168.x.x) to a public IP address before packets leave to the internet. This solves the IPv4 address exhaustion problem — thousands of devices in a company share ONE public IP. Your home router does NAT — all your devices share your ISP's single public IP.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Types of NAT</label><p>Static NAT: one private IP always maps to one specific public IP. Used for servers. Dynamic NAT: pool of public IPs shared among hosts. PAT (overload): many hosts share ONE public IP using different port numbers. This is what 99% of networks use.</p></div>
+        <div class="mb"><label style="color:var(--teal)">What is PAT?</label><p>Port Address Translation. When PC (192.168.1.10:50000) sends a packet, router changes source to (203.0.113.5:12345) and records this in NAT table. When reply comes back to :12345, router knows to forward it back to 192.168.1.10:50000.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ACL -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is an ACL? Standard vs Extended?</div><div class="card-sub">Access Control List — packet filtering on a router interface</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>An ACL is a list of rules that a router checks against each packet. It either permits or denies the packet. Like a bouncer at a club — checks the guest list, lets some in, blocks others. Always has an implicit "deny all" at the end.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Standard ACL</label><p>Checks SOURCE IP only. Numbered 1–99. Place it CLOSE TO THE DESTINATION because it can only filter by source — if placed near source, it might block too broadly.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Extended ACL</label><p>Checks source IP, destination IP, protocol (TCP/UDP/ICMP), and port number. Much more precise. Place CLOSE TO THE SOURCE to stop unwanted traffic early and save bandwidth.</p></div>
+        <div class="mb"><label style="color:var(--red)">Key rules to remember</label><p>1. Top-down processing — first match wins, stops reading. 2. Implicit deny all at the end. 3. Inbound ACL filters before routing. Outbound ACL filters after routing. 4. One ACL per interface per direction.</p></div>
+        <div class="mb"><label style="color:var(--green)">Wildcard mask?</label><p>Opposite of subnet mask. 0 = must match, 1 = ignore. 0.0.0.255 = match any host in that /24. "host" keyword = exact match (0.0.0.0). "any" = match everything (255.255.255.255).</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- STP -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is STP and why do we need it?</div><div class="card-sub">Spanning Tree Protocol — prevents Layer 2 loops that crash networks</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>If you connect two switches with two cables (redundant links), frames loop forever — each switch thinks the other sent it and keeps forwarding. This creates a broadcast storm that brings down the entire network in seconds. STP prevents this by blocking one of the redundant links. If the active link fails, STP unblocks the backup.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">How STP elects root bridge</label><p>The switch with the lowest Bridge ID becomes root bridge. Bridge ID = priority + MAC address. Default priority = 32768. Manually lower priority to control which switch becomes root. Root bridge has all ports in forwarding state.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Port roles</label><p>Root Port: best path toward root bridge (one per non-root switch). Designated Port: best port on each segment (forwards traffic). Blocked/Alternate Port: redundant path — blocks traffic to prevent loops.</p></div>
+        <div class="mb"><label style="color:var(--green)">RSTP vs STP</label><p>Old STP (802.1D) takes 30–50 seconds to converge after topology change. RSTP (802.1w) converges in under 1 second. Always use RSTP in modern networks: "spanning-tree mode rapid-pvst".</p></div>
+        <div class="mb"><label style="color:var(--orange)">PortFast?</label><p>Skips STP listening/learning states on access ports (connects directly to forwarding). Safe only for end devices — never on ports connected to another switch. Combine with BPDU Guard to automatically disable port if a switch is accidentally connected.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- DHCP -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-glob">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">How does DHCP work? What is DORA?</div><div class="card-sub">Dynamic Host Configuration Protocol — automatic IP assignment process</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>DHCP automatically assigns IP addresses to devices so you don't have to configure each one manually. When a device connects to the network, it goes through 4 steps called DORA to get its IP, subnet mask, default gateway, and DNS server.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">D — Discover</label><p>Client broadcasts: "Is there a DHCP server? I need an IP!" (dest: 255.255.255.255, src: 0.0.0.0). Every device on the subnet hears this.</p></div>
+        <div class="mb"><label style="color:var(--teal)">O — Offer</label><p>DHCP server responds: "I have IP 192.168.1.50 available for you, here's the offer." (sent as broadcast or unicast depending on server).</p></div>
+        <div class="mb"><label style="color:var(--green)">R — Request</label><p>Client broadcasts: "I accept the offer from that server, I want 192.168.1.50." (broadcast so other DHCP servers know this offer was accepted).</p></div>
+        <div class="mb"><label style="color:var(--orange)">A — Acknowledge</label><p>Server confirms: "IP 192.168.1.50 is yours for X days (lease time). Here's your gateway and DNS too." Client can now communicate.</p></div>
+      </div>
+      <div class="mb" style="margin-top:8px;"><label style="color:var(--red)">Follow-up: What is ip helper-address?</label><p>DHCP uses broadcasts which don't cross routers. "ip helper-address" on a router interface converts the client's broadcast into a unicast and forwards it to the DHCP server on another subnet. Without this, clients can't reach a DHCP server on a different network.</p></div>
+    </div></div>
+  </div>
+
+  <!-- DNS -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-glob">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is DNS and how does resolution work?</div><div class="card-sub">Domain Name System — translates hostnames to IP addresses</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>DNS is the internet's phone book. When you type "google.com", your computer doesn't know the IP — it asks a DNS server "what's the IP for google.com?" and gets back "142.250.80.46". Then your browser connects to that IP.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Resolution steps</label><p>1. Browser checks local cache. 2. OS checks hosts file. 3. Asks configured DNS server (recursive resolver). 4. Resolver asks root server → TLD server (.com) → authoritative server for google.com. 5. Gets answer, caches it, returns to client.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Key record types</label><p>A = hostname to IPv4. AAAA = hostname to IPv6. CNAME = alias to another hostname. MX = mail server. PTR = reverse lookup (IP to hostname). NS = nameserver for domain. TTL = how long to cache the answer.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+</section>
+
+<!-- ════════ SCENARIO TROUBLESHOOT ════════ -->
+<section class="sec" id="scenarios">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#2a0a0a;">🚨</div>
+    <div><h2>Scenario-Based Troubleshooting</h2><p>real problems → exact commands to run → what to check — used daily in the field</p></div>
+  </div>
+
+  <!-- Host not reachable -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">Host is not reachable — ping fails</div><div class="card-sub">Can't ping a device — work bottom-up, eliminate each layer systematically</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:12px;"><label style="color:var(--red)">Scenario</label><p>You try to ping 192.168.20.50 from R1 and it fails. No response. What do you do?</p></div>
+      <div class="flow">
+        <div class="fstep"><div><div class="ft">Step 1 — Is the destination interface up?</div><div class="fc">show ip interface brief<br>→ Look for "up/up". If "administratively down" → no shutdown. If "down/down" → physical problem.</div></div></div>
+        <div class="fstep"><div><div class="ft">Step 2 — Does a route to the destination exist?</div><div class="fc">show ip route 192.168.20.50<br>→ If no route → add static route or check OSPF/routing protocol. If route exists → proceed.</div></div></div>
+        <div class="fstep"><div><div class="ft">Step 3 — Is ARP resolving? (same subnet)</div><div class="fc">show arp<br>→ If destination MAC missing → L2 problem. Check VLAN, trunk, STP.</div></div></div>
+        <div class="fstep"><div><div class="ft">Step 4 — Is an ACL blocking the traffic?</div><div class="fc">show ip interface gi0/0<br>show access-lists<br>→ Check inbound/outbound ACL. Look for hit counts on deny entries.</div></div></div>
+        <div class="fstep"><div><div class="ft">Step 5 — Trace exactly where packets stop</div><div class="fc">traceroute 192.168.20.50<br>→ Last hop that responds = problem is between that hop and the next.</div></div></div>
+        <div class="fstep"><div><div class="ft">Step 6 — Use extended ping from source IP</div><div class="fc">ping 192.168.20.50 source 192.168.10.1<br>→ Tests from specific interface. NAT may work one way but not the other.</div></div></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Host Not Reachable — Quick Command Chain</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1# </span><span class="kw">show ip interface brief</span>                   <span class="cm">! 1. Are interfaces up?</span>
+<span class="pr">R1# </span><span class="kw">show ip route</span> <span class="val">192.168.20.50</span>               <span class="cm">! 2. Route exists?</span>
+<span class="pr">R1# </span><span class="kw">show arp</span>                                   <span class="cm">! 3. ARP resolved?</span>
+<span class="pr">R1# </span><span class="kw">show access-lists</span>                          <span class="cm">! 4. ACL blocking?</span>
+<span class="pr">R1# </span><span class="kw">show ip interface</span> <span class="val">gi0/0</span>                   <span class="cm">! 4b. Which ACL applied where?</span>
+<span class="pr">R1# </span><span class="kw">traceroute</span> <span class="val">192.168.20.50</span>                  <span class="cm">! 5. Where does it die?</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">192.168.20.50</span> <span class="kw">source</span> <span class="val">192.168.10.1</span>  <span class="cm">! 6. Test from specific source</span>
+<span class="pr">R1# </span><span class="kw">debug ip icmp</span>                              <span class="cm">! 7. Watch ICMP in real time</span>
+<span class="pr">R1# </span><span class="kw">undebug all</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- No internet -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">Users have no internet access</div><div class="card-sub">Internal pings work but nothing reaches the internet — NAT, default route, ISP</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:12px;"><label style="color:var(--red)">Scenario</label><p>Internal hosts can ping each other and the router, but cannot reach 8.8.8.8 or browse the internet. What do you check?</p></div>
+      <div class="flow">
+        <div class="fstep"><div><div class="ft">Check default route — is there a gateway of last resort?</div><div class="fc">show ip route<br>→ Look for "Gateway of last resort". If missing → add "ip route 0.0.0.0 0.0.0.0 [ISP-IP]"</div></div></div>
+        <div class="fstep"><div><div class="ft">Can the router itself ping the internet?</div><div class="fc">ping 8.8.8.8<br>→ If yes → problem is NAT or hosts. If no → default route or ISP link issue.</div></div></div>
+        <div class="fstep"><div><div class="ft">Check NAT translations — are translations being created?</div><div class="fc">show ip nat translations<br>→ If empty when hosts try internet → NAT is broken. Check ACL and inside/outside interfaces.</div></div></div>
+        <div class="fstep"><div><div class="ft">Verify inside/outside interfaces are set</div><div class="fc">show ip interface gi0/0<br>show ip interface gi0/1<br>→ Confirm one is "inside" and one is "outside"</div></div></div>
+        <div class="fstep"><div><div class="ft">Check NAT ACL — does it match your hosts?</div><div class="fc">show access-lists<br>→ ACL used in NAT must permit your internal subnet. Check "ip nat inside source list X interface Y overload"</div></div></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">No Internet — Command Chain</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1# </span><span class="kw">show ip route</span>                        <span class="cm">! default route present?</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">8.8.8.8</span>                          <span class="cm">! can router reach internet?</span>
+<span class="pr">R1# </span><span class="kw">show ip nat translations</span>              <span class="cm">! translations being created?</span>
+<span class="pr">R1# </span><span class="kw">show ip nat statistics</span>               <span class="cm">! hit counts on NAT rules</span>
+<span class="pr">R1# </span><span class="kw">show running-config | include nat</span>    <span class="cm">! full NAT config check</span>
+<span class="pr">R1# </span><span class="kw">show ip interface</span> <span class="val">gi0/0</span>             <span class="cm">! inside set?</span>
+<span class="pr">R1# </span><span class="kw">show ip interface</span> <span class="val">gi0/1</span>             <span class="cm">! outside set?</span>
+<span class="pr">R1# </span><span class="kw">clear ip nat translation *</span>           <span class="cm">! flush stale NAT entries</span>
+<span class="pr">R1# </span><span class="kw">debug ip nat</span>                         <span class="cm">! watch translations live</span>
+<span class="pr">R1# </span><span class="kw">undebug all</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- OSPF neighbor not forming -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-rtr">Scenario</span>
+      <div class="card-info"><div class="card-title">OSPF neighbor stuck — not reaching Full state</div><div class="card-sub">Neighbor shows in show ospf neighbor but stays in EXSTART or EXCHANGE — or missing entirely</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:12px;"><label style="color:var(--red)">Scenario</label><p>You configured OSPF on R1 and R2 but "show ip ospf neighbor" shows nothing, or neighbor is stuck not in Full state. Routes are not appearing.</p></div>
+      <div class="flow">
+        <div class="fstep"><div><div class="ft">Are the interfaces in the same subnet?</div><div class="fc">show ip interface brief<br>→ Both ends must be on same /30 or matching subnet. Mismatch = no neighbor.</div></div></div>
+        <div class="fstep"><div><div class="ft">Do Hello and Dead timers match?</div><div class="fc">show ip ospf interface gi0/0<br>→ Both sides MUST have identical Hello/Dead timers. Default: 10s hello, 40s dead.</div></div></div>
+        <div class="fstep"><div><div class="ft">Are they in the same OSPF area?</div><div class="fc">show running-config | section ospf<br>→ "network X.X.X.X wildcard area Y" — area numbers MUST match on both sides.</div></div></div>
+        <div class="fstep"><div><div class="ft">Is there an MTU mismatch? (stuck in EXSTART)</div><div class="fc">show interfaces gi0/0 | include MTU<br>→ Both sides must have same MTU. Fix: "ip ospf mtu-ignore" as workaround.</div></div></div>
+        <div class="fstep"><div><div class="ft">Is authentication configured? Does it match?</div><div class="fc">show ip ospf interface gi0/0<br>→ If auth on one side but not other → neighbor drops. Must match exactly.</div></div></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">OSPF Neighbor Debug — Command Chain</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1# </span><span class="kw">show ip ospf neighbor</span>                    <span class="cm">! is neighbor listed? what state?</span>
+<span class="pr">R1# </span><span class="kw">show ip ospf interface</span> <span class="val">gi0/0</span>            <span class="cm">! hello/dead timers, area, DR/BDR</span>
+<span class="pr">R1# </span><span class="kw">show ip ospf</span>                             <span class="cm">! router-id, process, area info</span>
+<span class="pr">R1# </span><span class="kw">show interfaces</span> <span class="val">gi0/0</span> <span class="kw">| include MTU</span>   <span class="cm">! MTU mismatch check</span>
+<span class="pr">R1# </span><span class="kw">show run | section ospf</span>               <span class="cm">! full OSPF config review</span>
+<span class="pr">R1# </span><span class="kw">debug ip ospf events</span>                    <span class="cm">! watch hello/adj events live</span>
+<span class="pr">R1# </span><span class="kw">debug ip ospf adj</span>                       <span class="cm">! adjacency debug detail</span>
+<span class="pr">R1# </span><span class="kw">undebug all</span></code>
+      </div>
+      <div class="note">Most common OSPF failures: 1) Area mismatch 2) Subnet mismatch 3) Timer mismatch 4) Passive-interface set on connected link 5) ACL blocking OSPF multicast 224.0.0.5/6</div>
+    </div></div>
+  </div>
+
+  <!-- VLAN not working -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">Scenario</span>
+      <div class="card-info"><div class="card-title">Devices on same VLAN can't communicate</div><div class="card-sub">VLAN created but devices still can't ping each other — port assignment or trunk issue</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:12px;"><label style="color:var(--red)">Scenario</label><p>Two PCs both on VLAN 10 can't ping each other. You created VLAN 10 and assigned ports. What's wrong?</p></div>
+      <div class="flow">
+        <div class="fstep"><div><div class="ft">Does VLAN 10 actually exist on the switch?</div><div class="fc">show vlan brief<br>→ VLAN must appear as "active". If missing → create it again. VLANs can disappear if switch was reset.</div></div></div>
+        <div class="fstep"><div><div class="ft">Are the ports assigned to VLAN 10?</div><div class="fc">show vlan brief<br>show interfaces fa0/1 switchport<br>→ Check "Access Mode VLAN". Port may still be on VLAN 1.</div></div></div>
+        <div class="fstep"><div><div class="ft">Are ports in access mode (not trunk)?</div><div class="fc">show interfaces fa0/1 switchport<br>→ "Operational Mode: static access" is correct for end devices.</div></div></div>
+        <div class="fstep"><div><div class="ft">Is STP blocking one of the ports?</div><div class="fc">show spanning-tree vlan 10<br>→ Look for "BLK" (Blocking) or "LIS/LRN" (transitioning). PortFast fixes slow STP.</div></div></div>
+        <div class="fstep"><div><div class="ft">If on different switches — is trunk carrying VLAN 10?</div><div class="fc">show interfaces trunk<br>→ Check "VLANs allowed and active in management domain". VLAN 10 must be listed.</div></div></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">VLAN Communication — Command Chain</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">SW1# </span><span class="kw">show vlan brief</span>                          <span class="cm">! VLAN exists? ports assigned?</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces</span> <span class="val">fa0/1</span> <span class="kw">switchport</span>       <span class="cm">! access VLAN, mode, status</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces trunk</span>                    <span class="cm">! trunk up? VLAN allowed?</span>
+<span class="pr">SW1# </span><span class="kw">show spanning-tree vlan</span> <span class="val">10</span>              <span class="cm">! STP blocking any port?</span>
+<span class="pr">SW1# </span><span class="kw">show mac address-table vlan</span> <span class="val">10</span>          <span class="cm">! MAC addresses learned on VLAN 10?</span>
+<span class="pr">SW1# </span><span class="kw">show cdp neighbors</span>                      <span class="cm">! verify physical connections</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- SSH not working -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">Cannot SSH into the router/switch</div><div class="card-sub">Connection refused, timeout, or auth failed — step by step SSH debug</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:12px;"><label style="color:var(--red)">Scenario</label><p>You try to SSH into a device and get "connection refused" or it just times out. The device is pingable. What do you check?</p></div>
+      <div class="flow">
+        <div class="fstep"><div><div class="ft">Is SSH enabled? Is the RSA key generated?</div><div class="fc">show ip ssh<br>→ Must show "SSH Enabled — version 2.0". If not → generate RSA key and set "ip ssh version 2".</div></div></div>
+        <div class="fstep"><div><div class="ft">Is VTY configured to accept SSH?</div><div class="fc">show run | section line vty<br>→ Must have "transport input ssh" (not telnet). Must have "login local".</div></div></div>
+        <div class="fstep"><div><div class="ft">Does the local user exist?</div><div class="fc">show run | include username<br>→ User must exist. "login local" requires a local user with a password.</div></div></div>
+        <div class="fstep"><div><div class="ft">Is an ACL blocking SSH on VTY?</div><div class="fc">show run | section line vty<br>→ "access-class X in" restricts which IPs can SSH. Verify your IP is permitted.</div></div></div>
+        <div class="fstep"><div><div class="ft">Is "ip domain-name" set? (Required for RSA key)</div><div class="fc">show run | include domain<br>→ RSA key generation requires a domain name. Without it, "crypto key generate rsa" fails.</div></div></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">SSH Not Working — Command Chain</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1# </span><span class="kw">show ip ssh</span>                              <span class="cm">! SSH enabled? version?</span>
+<span class="pr">R1# </span><span class="kw">show run | section line vty</span>             <span class="cm">! transport input, login method</span>
+<span class="pr">R1# </span><span class="kw">show run | include username</span>             <span class="cm">! local user exists?</span>
+<span class="pr">R1# </span><span class="kw">show run | include domain</span>               <span class="cm">! domain-name set?</span>
+<span class="pr">R1# </span><span class="kw">show crypto key mypubkey rsa</span>            <span class="cm">! RSA key exists?</span>
+<span class="cm">! Fix — if RSA key missing</span>
+<span class="pr">R1(config)# </span><span class="kw">ip domain-name</span> <span class="val">lab.local</span>
+<span class="pr">R1(config)# </span><span class="kw">crypto key generate rsa modulus</span> <span class="val">2048</span>
+<span class="pr">R1(config)# </span><span class="kw">ip ssh version</span> <span class="val">2</span>
+<span class="pr">R1(config)# </span><span class="kw">line vty 0 4</span>
+<span class="pr">R1(config-line)# </span><span class="kw">transport input ssh</span>
+<span class="pr">R1(config-line)# </span><span class="kw">login local</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- DHCP not giving IPs -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-glob">Scenario</span>
+      <div class="card-info"><div class="card-title">Hosts not getting IP from DHCP — APIPA address (169.254.x.x)</div><div class="card-sub">Host shows 169.254.x.x = DHCP failed — pool exhausted, missing, or relay broken</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:12px;"><label style="color:var(--red)">Scenario</label><p>A host shows IP 169.254.x.x (APIPA — Windows auto-assigns this when DHCP fails). Users can't access anything. What do you check?</p></div>
+      <div class="flow">
+        <div class="fstep"><div><div class="ft">Is DHCP pool configured and not exhausted?</div><div class="fc">show ip dhcp pool<br>show ip dhcp binding<br>→ Check if pool has addresses available. Exhausted pool = no new IPs.</div></div></div>
+        <div class="fstep"><div><div class="ft">Are static IPs conflicting with pool?</div><div class="fc">show ip dhcp conflict<br>→ Conflicts prevent DHCP from assigning IPs. Clear with "clear ip dhcp conflict *"</div></div></div>
+        <div class="fstep"><div><div class="ft">Is ip helper-address set? (cross-subnet DHCP)</div><div class="fc">show run | section interface<br>→ Client-facing interface needs "ip helper-address [DHCP-server-IP]"</div></div></div>
+        <div class="fstep"><div><div class="ft">Is the DHCP server interface up?</div><div class="fc">show ip interface brief<br>→ Interface serving DHCP must be up/up and have correct IP.</div></div></div>
+        <div class="fstep"><div><div class="ft">Is DHCP service disabled?</div><div class="fc">show run | include dhcp<br>→ "no service dhcp" disables DHCP server globally. Remove it if present.</div></div></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">DHCP Not Working — Command Chain</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1# </span><span class="kw">show ip dhcp pool</span>                        <span class="cm">! pool configured? subnet correct?</span>
+<span class="pr">R1# </span><span class="kw">show ip dhcp binding</span>                     <span class="cm">! active leases — pool exhausted?</span>
+<span class="pr">R1# </span><span class="kw">show ip dhcp conflict</span>                    <span class="cm">! IP conflicts detected?</span>
+<span class="pr">R1# </span><span class="kw">clear ip dhcp conflict *</span>                 <span class="cm">! clear conflict table</span>
+<span class="pr">R1# </span><span class="kw">show run | include helper</span>               <span class="cm">! relay configured?</span>
+<span class="pr">R1# </span><span class="kw">show run | include service dhcp</span>         <span class="cm">! "no service dhcp" present?</span>
+<span class="pr">R1# </span><span class="kw">debug ip dhcp server events</span>             <span class="cm">! watch DORA process live</span>
+<span class="pr">R1# </span><span class="kw">undebug all</span></code>
+      </div>
+      <div class="note">169.254.x.x always means the host tried DHCP and got no response. Start at the DHCP server first, then work backward to the relay, then the client's switch port VLAN.</div>
+    </div></div>
+  </div>
+
+  <!-- Interface errors -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-exec">Scenario</span>
+      <div class="card-info"><div class="card-title">Interface shows errors — input/output errors, CRC, collisions</div><div class="card-sub">Errors on interface = physical layer problem — duplex mismatch, bad cable, bad NIC</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:12px;"><label style="color:var(--red)">Scenario</label><p>Users complain of slow network or random drops. You run "show interfaces" and see CRC errors, input errors, or collisions climbing. What does each mean and what do you fix?</p></div>
+      <table class="rt">
+        <tr><th>Error Counter</th><th>What it means</th><th>Likely cause</th></tr>
+        <tr><td>CRC errors</td><td>Frame arrived corrupted — checksum mismatch</td><td>Bad cable, duplex mismatch, bad NIC/port</td></tr>
+        <tr><td>Input errors</td><td>Total of all receive-side errors</td><td>Physical layer — cable, connector, interference</td></tr>
+        <tr><td>Collisions</td><td>Two devices transmitted simultaneously</td><td>Duplex mismatch (one side half, other full)</td></tr>
+        <tr><td>Late collisions</td><td>Collision after 512 bits sent — worse than normal</td><td>Cable too long, duplex mismatch — most common cause</td></tr>
+        <tr><td>Runts</td><td>Frame smaller than 64 bytes</td><td>Collisions (half duplex), bad NIC</td></tr>
+        <tr><td>Giants</td><td>Frame larger than 1518 bytes</td><td>Jumbo frames misconfigured, or bad NIC</td></tr>
+        <tr><td>Output drops</td><td>Outbound queue full — packets dropped</td><td>Interface overloaded — bandwidth saturation</td></tr>
+        <tr><td>Ignored</td><td>Input buffer full — incoming frames dropped</td><td>Too much traffic, or small buffer</td></tr>
+      </table>
+      <div class="cmd"><div class="cmd-lbl">Interface Errors — Command Chain</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">SW1# </span><span class="kw">show interfaces</span> <span class="val">gi0/1</span>                  <span class="cm">! full counters — CRC, errors, drops</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces</span> <span class="val">gi0/1</span> <span class="kw">| include error|collision|duplex|speed</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces status</span>                   <span class="cm">! speed/duplex for all ports</span>
+<span class="cm">! Fix duplex mismatch</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">gi0/1</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">duplex full</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">speed</span> <span class="val">1000</span>
+<span class="cm">! Or let both sides auto-negotiate</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">duplex auto</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">speed auto</span>
+<span class="cm">! Clear counters and monitor again</span>
+<span class="pr">SW1# </span><span class="kw">clear counters</span> <span class="val">gi0/1</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces</span> <span class="val">gi0/1</span></code>
+      </div>
+      <div class="tip">If one side is set to "auto" and the other is hard-coded to 100/full — auto-negotiation fails. The auto side falls back to half-duplex causing late collisions. Always hard-code both ends or set both to auto.</div>
+    </div></div>
+  </div>
+
+  <!-- Trunk not passing VLANs -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">Scenario</span>
+      <div class="card-info"><div class="card-title">Trunk is up but some VLANs not passing traffic</div><div class="card-sub">Trunk formed but specific VLANs are blocked — allowed list, pruning, VLAN doesn't exist</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:12px;"><label style="color:var(--red)">Scenario</label><p>VLAN 30 traffic isn't passing between SW1 and SW2. Trunk shows up. Other VLANs work fine. What happened?</p></div>
+      <div class="flow">
+        <div class="fstep"><div><div class="ft">Is VLAN 30 in the allowed list on the trunk?</div><div class="fc">show interfaces gi0/1 trunk<br>→ "VLANs allowed and active in management domain" — VLAN 30 must appear here.</div></div></div>
+        <div class="fstep"><div><div class="ft">Does VLAN 30 exist on BOTH switches?</div><div class="fc">show vlan brief<br>→ VLAN must exist (active) on both sides. A VLAN not in the database is pruned from trunks automatically.</div></div></div>
+        <div class="fstep"><div><div class="ft">Is VTP pruning removing it?</div><div class="fc">show vtp status<br>→ If VTP pruning is on, VLANs not used on a segment get pruned. Check "show interfaces trunk" — "VLANs in spanning tree forwarding state and not pruned".</div></div></div>
+        <div class="fstep"><div><div class="ft">Is STP blocking the VLAN on a port?</div><div class="fc">show spanning-tree vlan 30<br>→ A port may be in Blocking state for VLAN 30 specifically (per-VLAN STP).</div></div></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">VLAN Not Passing Trunk — Command Chain</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">SW1# </span><span class="kw">show interfaces</span> <span class="val">gi0/1</span> <span class="kw">trunk</span>           <span class="cm">! allowed VLANs, active, not pruned</span>
+<span class="pr">SW1# </span><span class="kw">show vlan brief</span>                          <span class="cm">! VLAN 30 exists on this switch?</span>
+<span class="pr">SW1# </span><span class="kw">show spanning-tree vlan</span> <span class="val">30</span>              <span class="cm">! STP blocking for VLAN 30?</span>
+<span class="pr">SW1# </span><span class="kw">show vtp status</span>                         <span class="cm">! VTP pruning active?</span>
+<span class="cm">! Fix — add VLAN to trunk allowed list</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">gi0/1</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk allowed vlan add</span> <span class="val">30</span>
+<span class="cm">! Fix — ensure VLAN exists on both switches</span>
+<span class="pr">SW1(config)# </span><span class="kw">vlan</span> <span class="val">30</span>
+<span class="pr">SW1(config-vlan)# </span><span class="kw">name</span> <span class="val">MARKETING</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Port in errdisable -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">Port stuck in errdisable state</div><div class="card-sub">Port shows err-disabled — find the cause before recovering it</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:12px;"><label style="color:var(--red)">Scenario</label><p>A user's port shows "err-disabled" in show interfaces status. They plugged something in and lost connectivity. What do you do?</p></div>
+      <div class="flow">
+        <div class="fstep"><div><div class="ft">Find the cause of errdisable</div><div class="fc">show interfaces fa0/5<br>show log | include ERRDISABLE<br>→ Syslog will say which feature caused it: BPDU guard, port-security, storm-control, etc.</div></div></div>
+        <div class="fstep"><div><div class="ft">Fix the root cause FIRST</div><div class="fc">→ If BPDU guard: they connected a switch — remove it. If port-security: wrong device — verify. NEVER just re-enable without fixing the cause.</div></div></div>
+        <div class="fstep"><div><div class="ft">Manually recover the port</div><div class="fc">interface fa0/5 → shutdown → no shutdown</div></div></div>
+        <div class="fstep"><div><div class="ft">Or configure auto-recovery</div><div class="fc">errdisable recovery cause [bpduguard/psecure-violation]<br>errdisable recovery interval 300</div></div></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Errdisable Recovery — Command Chain</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">SW1# </span><span class="kw">show interfaces status</span>                   <span class="cm">! shows "err-disabled" ports</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces</span> <span class="val">fa0/5</span>                   <span class="cm">! confirm err-disabled</span>
+<span class="pr">SW1# </span><span class="kw">show logging | include ERRDISABLE</span>        <span class="cm">! what caused it?</span>
+<span class="pr">SW1# </span><span class="kw">show errdisable recovery</span>                 <span class="cm">! auto-recovery status</span>
+<span class="cm">! Manual recovery (after fixing root cause)</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">fa0/5</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">shutdown</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+<span class="cm">! Enable auto-recovery for specific causes</span>
+<span class="pr">SW1(config)# </span><span class="kw">errdisable recovery cause bpduguard</span>
+<span class="pr">SW1(config)# </span><span class="kw">errdisable recovery cause psecure-violation</span>
+<span class="pr">SW1(config)# </span><span class="kw">errdisable recovery interval</span> <span class="val">300</span></code>
+      </div>
+    </div></div>
+  </div>
+
+</section>
+
+<!-- ════════ INTERVIEW PREP ════════ -->
+<section class="sec" id="interview">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#1a0a28;">🎯</div>
+    <div><h2>Interview Prep — Q&amp;A</h2><p>definitions, working principles, explained in plain simple words</p></div>
+  </div>
+
+  <!-- OSI MODEL -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is the OSI Model and why does it exist?</div><div class="card-sub">7 layers — each layer has one job, talks only to the layer above and below it</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>OSI is a reference model that breaks network communication into 7 layers. Each layer handles one specific job. It exists so different vendors can build products that work together — like a contract everyone agrees on.</p></div>
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--green)">Easy way to remember layers (Top to Bottom)</label><p style="font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--cmd-text);">"<strong>All People Seem To Need Data Processing</strong>"<br>Application → Presentation → Session → Transport → Network → Data Link → Physical</p></div>
+      <table class="rt">
+        <tr><th>#</th><th>Layer</th><th>Job (plain English)</th><th>Protocols / Devices</th></tr>
+        <tr><td>7</td><td>Application</td><td>What the user sees — apps talk to the network here</td><td>HTTP, FTP, DNS, SMTP, SSH</td></tr>
+        <tr><td>6</td><td>Presentation</td><td>Format, encrypt, compress data (translate language)</td><td>SSL/TLS, JPEG, ASCII</td></tr>
+        <tr><td>5</td><td>Session</td><td>Start, manage and end a conversation between two apps</td><td>NetBIOS, RPC</td></tr>
+        <tr><td>4</td><td>Transport</td><td>Reliable delivery — break data into segments, reassemble</td><td>TCP, UDP — Port numbers live here</td></tr>
+        <tr><td>3</td><td>Network</td><td>Find the best path between networks — routing</td><td>IP, OSPF, EIGRP — Routers</td></tr>
+        <tr><td>2</td><td>Data Link</td><td>Move frames on same network — MAC addressing</td><td>Ethernet, 802.11 — Switches, NICs</td></tr>
+        <tr><td>1</td><td>Physical</td><td>Raw bits over wire, fiber, or air</td><td>Cables, hubs, RJ45, fiber</td></tr>
+      </table>
+      <div class="tip">Interview tip: When asked "at what layer does X work?" — Router = L3, Switch = L2, Hub = L1, Firewall = L3/L4, WAF = L7. They love this question.</div>
+    </div></div>
+  </div>
+
+  <!-- TCP vs UDP -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">TCP vs UDP — what's the difference and when do you use each?</div><div class="card-sub">TCP = reliable but slower | UDP = fast but no guarantee</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--accent)">TCP (Transmission Control Protocol)</label><p>TCP makes sure every single packet arrives and is in order. It does a 3-way handshake (SYN → SYN-ACK → ACK) before sending data. If a packet is lost, it retransmits. Think of it like a registered letter — you get confirmation of delivery.</p></div>
+        <div class="mb"><label style="color:var(--teal)">UDP (User Datagram Protocol)</label><p>UDP just fires packets and doesn't check if they arrived. No handshake, no retransmit. Much faster. Think of it like shouting in a room — you don't know if everyone heard you, but it's instant.</p></div>
+        <div class="mb"><label style="color:var(--green)">Use TCP when</label><p>Data must be complete and correct: web browsing (HTTP/HTTPS), file transfer (FTP), email (SMTP), SSH, Telnet. Missing one packet = broken webpage or corrupt file.</p></div>
+        <div class="mb"><label style="color:var(--yellow)">Use UDP when</label><p>Speed matters more than perfection: video streaming, VoIP calls, DNS queries, online gaming, DHCP, TFTP. A dropped frame in a video call is better than a 2-second freeze.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Key Port Numbers — Memorize These</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">TCP Ports:</span>
+20/21  → FTP (20=data, 21=control)
+22     → SSH
+23     → Telnet (insecure — never use in prod)
+25     → SMTP (email sending)
+80     → HTTP
+110    → POP3
+143    → IMAP
+443    → HTTPS
+3389   → RDP
+
+<span class="cm">UDP Ports:</span>
+53     → DNS  (also TCP for zone transfers)
+67/68  → DHCP (67=server, 68=client)
+69     → TFTP
+123    → NTP
+161    → SNMP
+514    → Syslog</code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ROUTER -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-rtr">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What does a router do? How does it decide where to send a packet?</div><div class="card-sub">Layer 3 device — connects different networks, finds the best path</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>A router connects different networks together. When a packet arrives, the router looks at the destination IP address, checks its routing table, and forwards the packet out the correct interface toward the destination. It works at Layer 3 — it doesn't care about MAC addresses, only IP addresses.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">How routing decision works</label><p>1. Packet arrives. 2. Router reads destination IP. 3. Checks routing table for longest prefix match (most specific route wins). 4. Forwards packet to next-hop. 5. If no match — drops packet or uses default route.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Longest prefix match</label><p>If routing table has both 192.168.0.0/16 and 192.168.10.0/24, a packet to 192.168.10.5 takes the /24 route — it's more specific. This is the most important routing rule.</p></div>
+        <div class="mb"><label style="color:var(--green)">Router vs Switch</label><p>Switch: connects devices on the SAME network, uses MAC addresses, works at L2. Router: connects DIFFERENT networks, uses IP addresses, works at L3. Simple memory trick: switch = same network, router = different network.</p></div>
+        <div class="mb"><label style="color:var(--purple)">Administrative Distance</label><p>When two routing protocols learn the same route, AD decides which wins. Lower AD = more trusted. Connected=0, Static=1, OSPF=110, RIP=120. Think of it as trust score — the lower the more trusted.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- SWITCH -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">How does a switch work? What is a MAC address table?</div><div class="card-sub">Layer 2 device — learns MAC addresses, forwards frames intelligently</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>A switch learns which device (MAC address) is on which port. When a frame comes in, the switch looks at the destination MAC and sends it only to the correct port — not to everyone. This is smarter than a hub which blindly broadcasts to all ports.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">How a switch learns (3 behaviors)</label><p><strong>Learn:</strong> When a frame arrives, switch records source MAC + port in MAC table.<br><strong>Forward:</strong> If destination MAC is known, send only to that port.<br><strong>Flood:</strong> If MAC unknown, send frame to ALL ports except where it came from (unknown unicast flood).</p></div>
+        <div class="mb"><label style="color:var(--teal)">What happens with broadcasts?</label><p>Broadcasts (FF:FF:FF:FF:FF:FF) are ALWAYS flooded to all ports in the same VLAN. This is why large flat networks are slow — too many broadcasts. VLANs fix this by limiting the broadcast domain.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- OSPF -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-rtr">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">Explain OSPF in simple words — how does it work?</div><div class="card-sub">Link-state protocol — every router knows the full map, runs Dijkstra to find shortest path</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>OSPF is like Google Maps for routers. Every OSPF router shares its "road conditions" (link states) with all other routers. Each router builds the same complete map of the network (LSDB), then independently calculates the shortest path to every destination using Dijkstra's algorithm.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">How OSPF routers become neighbors</label><p>1. Routers send Hello packets on each interface. 2. If Hello parameters match (area, timers, auth), they become neighbors. 3. They exchange their LSDBs. 4. Both have the same full map. 5. Each runs SPF and installs best routes.</p></div>
+        <div class="mb"><label style="color:var(--teal)">What is a DR/BDR?</label><p>On Ethernet (multi-access network), if 10 routers all share LSAs with each other = 90 connections. Too many. So OSPF elects one DR (Designated Router) and BDR. All others talk only to DR/BDR. Reduces flooding dramatically.</p></div>
+        <div class="mb"><label style="color:var(--green)">OSPF Cost</label><p>OSPF picks paths based on cost = 100 Mbps ÷ interface bandwidth. Lower cost = faster link = preferred. GigabitEthernet should have lower cost than FastEthernet. Always set reference bandwidth to match your fastest link.</p></div>
+        <div class="mb"><label style="color:var(--purple)">OSPF Areas — why?</label><p>Large networks = huge LSDB = slow SPF calculation. Areas limit LSA flooding. Area 0 is the backbone — all other areas must connect to it. Routers between areas are ABRs (Area Border Routers).</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">OSPF States — What Interviewers Ask</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">OSPF Neighbor States (in order):</span>
+Down      → No hellos received yet
+Init      → Hello received but my Router-ID not in it
+2-Way     → Bidirectional communication — DR/BDR election happens here
+ExStart   → Master/slave negotiation for DBD exchange
+Exchange  → Exchanging DBD (Database Description) packets
+Loading   → Requesting missing LSAs with LSR packets
+Full      → Databases are synchronized — ROUTING WORKS
+
+<span class="cm">Key: Neighbors should reach FULL state (or 2-Way between DROthers)</span>
+<span class="cm">Stuck in EXSTART/EXCHANGE = MTU mismatch</span>
+<span class="cm">Stuck in 2-WAY = normal for DROther to DROther</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- NAT -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-glob">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is NAT and why do we need it?</div><div class="card-sub">Translates private IPs to public — without it, the internet ran out of IPv4 addresses in 2011</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>There are only ~4 billion IPv4 addresses and billions of devices. NAT lets thousands of devices share a single public IP. Your home router does NAT — all your devices (phone, laptop, TV) appear as one IP to the internet, but the router keeps track of who requested what using port numbers.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Static NAT</label><p>One private IP always maps to one public IP. Used for servers that need to be reachable from the internet. Example: your web server at 192.168.1.10 always appears as 203.0.113.5 to the internet.</p></div>
+        <div class="mb"><label style="color:var(--teal)">PAT (Overload)</label><p>Many private IPs share ONE public IP using different port numbers. This is what almost every home and office uses. 192.168.1.10:50001 → 203.0.113.5:50001, 192.168.1.11:50002 → 203.0.113.5:50002. Port number tracks who's who.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- VLAN -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is a VLAN? Why not just use separate switches?</div><div class="card-sub">Logical network separation on one physical switch — cheaper and more flexible</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>A VLAN divides one physical switch into multiple logical switches. HR devices on VLAN 10 cannot talk to Finance on VLAN 20 without going through a router — even if they're plugged into the same physical switch. It's cheaper, easier to manage, and more secure than buying a separate switch per department.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Why trunks exist</label><p>When two switches both have VLAN 10 and VLAN 20, they need ONE cable that carries both VLANs between switches. That cable is a trunk — it tags each frame with a VLAN ID (802.1Q tag) so the receiving switch knows which VLAN it belongs to.</p></div>
+        <div class="mb"><label style="color:var(--red)">Common interview trick question</label><p>"Can two devices on different VLANs communicate?" YES — but ONLY through a Layer 3 device (router or L3 switch). Without routing, different VLANs are completely isolated. This is by design — for security.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- STP -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is STP and what problem does it solve?</div><div class="card-sub">Prevents Layer 2 loops — without STP, redundant links create broadcast storms that crash everything</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>If you have two paths between switches (for redundancy), frames can loop forever — switch A sends to B, B sends back to A, forever, getting duplicated each time. Within seconds the network crashes. STP detects loops and blocks one of the redundant paths, keeping it on standby. If the active path fails, STP unblocks the standby.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">How root bridge is elected</label><p>The switch with the lowest Bridge ID wins. Bridge ID = Priority + MAC. Default priority = 32768. All equal? Lowest MAC wins. Best practice: manually set the priority on your core switch to make it the root — don't leave it to chance.</p></div>
+        <div class="mb"><label style="color:var(--teal)">STP vs RSTP</label><p>Classic STP takes 30-50 seconds to converge (listening + learning timers). RSTP (802.1w) converges in under 1 second using new port roles and faster negotiation. Always use RSTP (rapid-pvst) in modern networks.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ACL -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is an ACL? Difference between standard and extended?</div><div class="card-sub">Traffic filter on a router interface — works top-down, first match wins, implicit deny at end</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>An ACL is a list of permit/deny rules applied to an interface. When traffic enters or exits, the router checks each rule from top to bottom. First match wins — it stops checking. If nothing matches, the implicit "deny all" at the end drops the packet.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Standard ACL (1–99)</label><p>Only looks at the SOURCE IP. Very blunt tool. Place it CLOSE TO THE DESTINATION — otherwise you might block traffic to other places too. Good for: restricting who can SSH into management.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Extended ACL (100–199)</label><p>Looks at source IP, destination IP, protocol AND port number. Much more precise. Place CLOSE TO THE SOURCE — block early before it wastes bandwidth. Good for: block Telnet from HR to servers.</p></div>
+        <div class="mb"><label style="color:var(--red)">The trap question</label><p>"You have a permit statement but traffic is still blocked." Answer: check if there's a more specific deny ABOVE the permit — first match wins. Also check: is the ACL applied to the right interface in the right direction (in vs out)?</p></div>
+        <div class="mb"><label style="color:var(--green)">Inbound vs Outbound</label><p>Inbound: traffic is filtered BEFORE the routing decision — more efficient, protects the router itself. Outbound: traffic is filtered AFTER routing. Use inbound on the interface where traffic enters from the source.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- DHCP -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-glob">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">Explain DHCP — what is DORA?</div><div class="card-sub">Automatic IP assignment — 4-step handshake between client and server</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">DORA Process (memorize this)</label>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:2;color:var(--cmd-text);">
+          <strong style="color:var(--yellow)">D</strong>iscover — Client broadcasts "I need an IP!" (src: 0.0.0.0, dst: 255.255.255.255)<br>
+          <strong style="color:var(--yellow)">O</strong>ffer &nbsp;&nbsp;&nbsp;— Server replies "Here, take 192.168.1.50"<br>
+          <strong style="color:var(--yellow)">R</strong>equest &nbsp;— Client broadcasts "I'll take that IP from server X"<br>
+          <strong style="color:var(--yellow)">A</strong>ck &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— Server confirms "It's yours for 7 days"
+        </p>
+      </div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--teal)">Why ip helper-address?</label><p>DHCP uses broadcasts. Broadcasts don't cross routers. So if your DHCP server is on a different subnet, the client's broadcast never reaches it. ip helper-address on the router's interface forwards that broadcast as a unicast to the DHCP server.</p></div>
+        <div class="mb"><label style="color:var(--red)">Common failure: no IP (169.254.x.x)</label><p>If a Windows PC gets a 169.254.x.x address (APIPA), it means DHCP failed — either the server is down, the pool is exhausted, or ip helper-address is missing/wrong. Always check these three things.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- DNS -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Q&amp;A</span>
+      <div class="card-info"><div class="card-title">What is DNS and how does resolution work?</div><div class="card-sub">Translates names to IPs — without DNS you'd have to memorize every IP address</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mb" style="margin-bottom:10px;"><label style="color:var(--accent)">Simple Answer</label><p>DNS is the phone book of the internet. You type "google.com", your device asks a DNS server "what's the IP for google.com?" and DNS replies "142.250.x.x". Without DNS, you'd need to remember the IP of every website.</p></div>
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">DNS Resolution steps</label><p>1. Check local cache. 2. Ask configured DNS server (recursive resolver). 3. Resolver asks root server (who handles .com?). 4. Root points to TLD server (.com). 5. TLD points to authoritative server for google.com. 6. Returns IP. 7. Your device connects.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Interview: "Ping works but browser doesn't"</label><p>If ping 8.8.8.8 works but browsing fails → DNS problem. The IP stack works but name resolution doesn't. Check: correct DNS server configured? DNS server reachable? Try "nslookup google.com" to isolate.</p></div>
+      </div>
+    </div></div>
+  </div>
+
+</section>
+
+<!-- ════════ SCENARIO TROUBLESHOOTING ════════ -->
+<section class="sec" id="scenarios">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#2a0808;">🚨</div>
+    <div><h2>Scenario-Based Troubleshooting</h2><p>real problems you'll face — exact commands to run, what output tells you, how to fix it</p></div>
+  </div>
+
+  <!-- HOST NOT REACHABLE -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">🔴 Host is not reachable — ping fails</div><div class="card-sub">Most common problem. Work bottom-up: physical → L2 → L3 → firewall/ACL</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="cmd"><div class="cmd-lbl">Step-by-step: Host A cannot ping Host B</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">━━━ STEP 1: Check your own interface is up ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip interface brief</span>
+<span class="cm">  Look for: Status=up, Protocol=up
+  "administratively down" → forgot "no shutdown"
+  "down/down"            → physical problem (cable, other end down)</span>
+
+<span class="cm">━━━ STEP 2: Ping yourself first ━━━</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">127.0.0.1</span>          <span class="cm">! L3 stack working?</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">192.168.10.1</span>       <span class="cm">! own IP working?</span>
+
+<span class="cm">━━━ STEP 3: Ping the default gateway ━━━</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">192.168.10.254</span>     <span class="cm">! gateway reachable?</span>
+<span class="cm">  Fails → check ARP, routing, VLAN assignment</span>
+
+<span class="cm">━━━ STEP 4: Check ARP ━━━</span>
+<span class="pr">R1# </span><span class="kw">show arp</span>
+<span class="cm">  No ARP entry for gateway → L2 problem (wrong VLAN, trunk down)</span>
+
+<span class="cm">━━━ STEP 5: Check routing table ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip route</span> <span class="val">192.168.20.0</span>
+<span class="cm">  No route → add static route or check routing protocol</span>
+<span class="cm">  % Network not in table → router has no path to destination</span>
+
+<span class="cm">━━━ STEP 6: Check ACLs ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip interface</span> <span class="val">gi0/0</span>
+<span class="cm">  Look for: "Inbound  access list is BLOCK-X"</span>
+<span class="pr">R1# </span><span class="kw">show access-lists</span>
+<span class="cm">  Hit counter increasing? → ACL is blocking traffic</span>
+
+<span class="cm">━━━ STEP 7: Traceroute to find where it stops ━━━</span>
+<span class="pr">R1# </span><span class="kw">traceroute</span> <span class="val">192.168.20.10</span>
+<span class="cm">  "* * *" at a hop → that router is dropping or not responding</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- CANNOT GET DHCP -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">🔴 PC gets 169.254.x.x — DHCP not working</div><div class="card-sub">APIPA address = DHCP failed. Could be server, relay, pool, or network issue</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="cmd"><div class="cmd-lbl">Diagnose DHCP failure</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">━━━ On the PC ━━━</span>
+ipconfig /release
+ipconfig /renew
+<span class="cm">  "DHCP server could not be contacted" → network or server issue</span>
+
+<span class="cm">━━━ Check DHCP server (Cisco router) ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip dhcp binding</span>          <span class="cm">! any leases? Pool working?</span>
+<span class="pr">R1# </span><span class="kw">show ip dhcp pool</span>
+<span class="cm">  "Available" = 0 → pool exhausted! Increase range or shorten lease</span>
+<span class="pr">R1# </span><span class="kw">show ip dhcp conflict</span>          <span class="cm">! conflicts blocking IPs?</span>
+<span class="pr">R1# </span><span class="kw">clear ip dhcp conflict *</span>        <span class="cm">! clear if needed</span>
+
+<span class="cm">━━━ Check relay agent (different subnets) ━━━</span>
+<span class="pr">R1# </span><span class="kw">show running-config | include helper</span>
+<span class="cm">  Missing ip helper-address → DHCP broadcasts not forwarded</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip helper-address</span> <span class="val">10.0.0.100</span>   <span class="cm">! fix: add relay</span>
+
+<span class="cm">━━━ Check VLAN assignment on switch port ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces fa0/1 switchport</span>
+<span class="cm">  Wrong VLAN → DHCP server can't hear request</span>
+<span class="pr">SW1# </span><span class="kw">show vlan brief</span>                 <span class="cm">! confirm port is in right VLAN</span>
+
+<span class="cm">━━━ Debug live (lab only) ━━━</span>
+<span class="pr">R1# </span><span class="kw">debug ip dhcp server events</span>
+<span class="pr">R1# </span><span class="kw">debug ip dhcp server packet</span>
+<span class="pr">R1# </span><span class="kw">undebug all</span>                      <span class="cm">! always stop after!</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- OSPF NEIGHBOR NOT FORMING -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">🔴 OSPF neighbor not forming — stuck or missing</div><div class="card-sub">7 reasons OSPF neighbors fail — check in this exact order</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="cmd"><div class="cmd-lbl">OSPF neighbor troubleshooting</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">━━━ STEP 1: Check neighbor state ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip ospf neighbor</span>
+<span class="cm">  Empty output → no neighbors at all (go to step 2)
+  State=EXSTART/EXCHANGE → MTU mismatch (step 5)
+  State=2-WAY → normal between DROthers (not a problem)</span>
+
+<span class="cm">━━━ STEP 2: Is OSPF enabled on the interface? ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip ospf interface brief</span>
+<span class="cm">  Interface not listed → network statement missing or wrong wildcard</span>
+<span class="pr">R1# </span><span class="kw">show run | section ospf</span>
+<span class="cm">  Check: network statement covers this interface's IP?</span>
+
+<span class="cm">━━━ STEP 3: Is the interface passive? ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip ospf interface</span> <span class="val">gi0/0</span>
+<span class="cm">  "No Hellos (Passive interface)" → remove passive-interface</span>
+<span class="pr">R1(config-router)# </span><span class="kw">no passive-interface</span> <span class="val">gi0/0</span>
+
+<span class="cm">━━━ STEP 4: Area ID mismatch? ━━━</span>
+<span class="cm">  Both sides must be in the SAME area on the connecting link
+  R1 has area 0, R2 has area 1 on same link → no neighbor</span>
+
+<span class="cm">━━━ STEP 5: MTU mismatch (stuck in EXSTART) ━━━</span>
+<span class="pr">R1# </span><span class="kw">show interfaces</span> <span class="val">gi0/0</span> <span class="kw">| include MTU</span>
+<span class="cm">  MTU differs between sides → fix on both OR:</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip ospf mtu-ignore</span>   <span class="cm">! ignore mismatch (lab workaround)</span>
+
+<span class="cm">━━━ STEP 6: Hello/Dead timer mismatch ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip ospf interface</span> <span class="val">gi0/0</span>
+<span class="cm">  Hello=10 on R1 but Hello=5 on R2 → timers must match!</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip ospf hello-interval</span> <span class="val">10</span>
+
+<span class="cm">━━━ STEP 7: Authentication mismatch? ━━━</span>
+<span class="pr">R1# </span><span class="kw">debug ip ospf adj</span>
+<span class="cm">  "Invalid authentication type" → one side has auth, other doesn't</span>
+<span class="pr">R1# </span><span class="kw">undebug all</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- INTERNET NOT WORKING -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">🔴 Users can reach local network but not internet</div><div class="card-sub">Local pings work — internet fails. NAT/PAT, default route, or ISP link problem</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="cmd"><div class="cmd-lbl">No internet access troubleshooting</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">━━━ STEP 1: Can router reach internet? ━━━</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">8.8.8.8</span>             <span class="cm">! ping Google DNS from router itself</span>
+<span class="cm">  Yes → router is fine, problem is NAT or client routing
+  No  → default route or ISP link problem</span>
+
+<span class="cm">━━━ STEP 2: Check default route ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip route</span>
+<span class="cm">  Look for: S* 0.0.0.0/0 — the "gateway of last resort"
+  Missing → add: ip route 0.0.0.0 0.0.0.0 [ISP-gateway-IP]</span>
+
+<span class="cm">━━━ STEP 3: Check WAN interface ━━━</span>
+<span class="pr">R1# </span><span class="kw">show interfaces gi0/1</span>    <span class="cm">! WAN interface up/up?</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">[ISP-gateway-IP]</span>   <span class="cm">! can you reach ISP router?</span>
+
+<span class="cm">━━━ STEP 4: Check NAT/PAT configuration ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip nat translations</span>
+<span class="cm">  Empty when users are browsing → NAT not translating
+  Check: ip nat inside/outside on correct interfaces?</span>
+<span class="pr">R1# </span><span class="kw">show run | include nat</span>
+<span class="cm">  Missing "ip nat inside source" statement → NAT not configured
+  Wrong ACL in NAT statement → not matching user traffic</span>
+
+<span class="cm">━━━ STEP 5: Check NAT statistics ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip nat statistics</span>
+<span class="cm">  "Hits" not increasing → traffic not hitting NAT
+  Check inside/outside interface assignments:</span>
+<span class="pr">R1# </span><span class="kw">show ip interface</span> <span class="val">gi0/0</span>  <span class="cm">! should say "NAT inside"</span>
+<span class="pr">R1# </span><span class="kw">show ip interface</span> <span class="val">gi0/1</span>  <span class="cm">! should say "NAT outside"</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- VLAN COMMUNICATION BROKEN -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">🔴 Two VLANs cannot communicate with each other</div><div class="card-sub">Inter-VLAN routing broken — routing, SVI, trunk, or IP gateway issue</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="cmd"><div class="cmd-lbl">Inter-VLAN routing troubleshooting</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">━━━ STEP 1: Can hosts reach their own gateway? ━━━</span>
+<span class="cm">  PC on VLAN10 (192.168.10.0/24) ping gateway 192.168.10.1
+  Fails → PC wrong IP/mask/gateway OR SVI/sub-interface down</span>
+
+<span class="cm">━━━ STEP 2: Check SVI or sub-interface is UP ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces vlan 10</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces vlan 20</span>
+<span class="cm">  "Vlan10 is down" → VLAN 10 doesn't exist or no active port in VLAN
+  "Vlan10 is up, line protocol is down" → VLAN exists but SVI admin down</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface vlan 10</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">━━━ STEP 3: ip routing enabled? (L3 switch) ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show run | include ip routing</span>
+<span class="cm">  Not in output → ip routing is OFF — THE most common mistake</span>
+<span class="pr">SW1(config)# </span><span class="kw">ip routing</span>
+
+<span class="cm">━━━ STEP 4: Check trunk between switches ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces trunk</span>
+<span class="cm">  VLAN not in "VLANs allowed and active" → add it</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk allowed vlan add</span> <span class="val">10</span>
+
+<span class="cm">━━━ STEP 5: Router-on-a-Stick — encapsulation correct? ━━━</span>
+<span class="pr">R1# </span><span class="kw">show interfaces gi0/0.10</span>
+<span class="cm">  "Encapsulation 802.1Q VLAN 10" → correct
+  Wrong VLAN number → delete sub-interface and recreate</span>
+<span class="pr">R1# </span><span class="kw">show ip route</span>                <span class="cm">! both VLAN subnets present?</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- SWITCH PORT ERRDISABLED -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">🔴 Switch port is in err-disabled state</div><div class="card-sub">Port shut itself down — find why before bringing it back up</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="cmd"><div class="cmd-lbl">Errdisable diagnosis and recovery</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">━━━ STEP 1: Identify errdisabled ports ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces status</span>
+<span class="cm">  Status = "err-disabled" on the affected port</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces fa0/5</span>
+<span class="cm">  "err-disabled" in first line</span>
+
+<span class="cm">━━━ STEP 2: Find the reason ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show errdisable recovery</span>
+<span class="cm">  Shows all possible causes and recovery timers</span>
+<span class="pr">SW1# </span><span class="kw">show logging | include fa0/5</span>
+<span class="cm">  Common causes in log:
+  "psecure-violation" → port security triggered (rogue MAC)
+  "bpduguard"        → switch plugged into PortFast port
+  "channel-misconfig" → EtherChannel misconfiguration
+  "link-flap"         → cable problem (constant up/down)</span>
+
+<span class="cm">━━━ STEP 3: Fix the root cause FIRST ━━━</span>
+<span class="cm">  bpduguard triggered → remove the switch, keep only end device
+  psecure-violation  → identify and remove unauthorized device
+  channel-misconfig  → fix EtherChannel config to match both sides</span>
+
+<span class="cm">━━━ STEP 4: Re-enable the port ━━━</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface fa0/5</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">shutdown</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">━━━ Auto-recovery (optional — careful) ━━━</span>
+<span class="pr">SW1(config)# </span><span class="kw">errdisable recovery cause bpduguard</span>
+<span class="pr">SW1(config)# </span><span class="kw">errdisable recovery cause psecure-violation</span>
+<span class="pr">SW1(config)# </span><span class="kw">errdisable recovery interval</span> <span class="val">300</span>  <span class="cm">! retry every 5 min</span></code>
+      </div>
+      <div class="note">Never just bounce an errdisabled port without finding the root cause. If a rogue switch triggered BPDU Guard and you just re-enable without removing it — it'll go errdisabled again in seconds.</div>
+    </div></div>
+  </div>
+
+  <!-- SSH FAILS -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">🔴 Cannot SSH into router or switch</div><div class="card-sub">SSH fails — could be key, VTY, transport, ACL or reachability</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="cmd"><div class="cmd-lbl">SSH troubleshooting checklist</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">━━━ STEP 1: Can you reach the device? ━━━</span>
+ping [device-management-IP]
+<span class="cm">  Fails → IP reachability problem (routing/VLAN issue first)</span>
+
+<span class="cm">━━━ STEP 2: Check SSH is configured ━━━</span>
+<span class="pr">R1# </span><span class="kw">show ip ssh</span>
+<span class="cm">  "SSH Disabled" → RSA key not generated OR hostname/domain not set</span>
+<span class="pr">R1(config)# </span><span class="kw">hostname</span> <span class="val">R1</span>                            <span class="cm">! must be set</span>
+<span class="pr">R1(config)# </span><span class="kw">ip domain-name</span> <span class="val">lab.local</span>               <span class="cm">! must be set</span>
+<span class="pr">R1(config)# </span><span class="kw">crypto key generate rsa modulus</span> <span class="val">2048</span>
+<span class="pr">R1(config)# </span><span class="kw">ip ssh version 2</span>
+
+<span class="cm">━━━ STEP 3: Check VTY line config ━━━</span>
+<span class="pr">R1# </span><span class="kw">show run | section line vty</span>
+<span class="cm">  Must have: transport input ssh  (not telnet, not all)
+  Must have: login local  (not just "login")
+  Must have: a local user: username admin privilege 15 secret XXXX</span>
+
+<span class="cm">━━━ STEP 4: ACL blocking SSH? ━━━</span>
+<span class="pr">R1# </span><span class="kw">show run | section line vty</span>
+<span class="cm">  access-class applied? Check if your source IP is permitted</span>
+<span class="pr">R1# </span><span class="kw">show access-lists</span>
+<span class="cm">  Hit counter going up on deny lines → your IP is blocked</span>
+
+<span class="cm">━━━ STEP 5: Check RSA key exists ━━━</span>
+<span class="pr">R1# </span><span class="kw">show crypto key mypubkey rsa</span>
+<span class="cm">  No output → key doesn't exist → generate it (step 2)</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- TRUNK NOT PASSING VLANS -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">🔴 Trunk is up but traffic from a VLAN is not passing</div><div class="card-sub">Trunk active but specific VLAN missing — allowlist or native VLAN issue</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="cmd"><div class="cmd-lbl">VLAN trunk traffic troubleshooting</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">━━━ STEP 1: Verify trunk operational state ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces trunk</span>
+<span class="cm">  Column "VLANs allowed and active in management domain"
+  If your VLAN is NOT in this list → that's the problem</span>
+
+<span class="cm">━━━ STEP 2: Check 3 columns in show interfaces trunk ━━━</span>
+<span class="cm">  Col1: VLANs allowed on trunk (configured allowlist)
+  Col2: VLANs allowed AND active (VLAN must exist in VLAN DB)
+  Col3: VLANs in spanning tree forwarding state (STP not blocking)
+  VLAN missing from Col2 but in Col1 → VLAN not created on this switch!</span>
+<span class="pr">SW1# </span><span class="kw">show vlan brief</span>          <span class="cm">! does the VLAN exist?</span>
+<span class="pr">SW1(config)# </span><span class="kw">vlan</span> <span class="val">30</span>          <span class="cm">! create missing VLAN</span>
+
+<span class="cm">━━━ STEP 3: VLAN not in allowed list ━━━</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk allowed vlan add</span> <span class="val">30</span>
+
+<span class="cm">━━━ STEP 4: Native VLAN mismatch warning? ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show logging | include native</span>
+<span class="cm">  CDP native VLAN mismatch warning → both sides have different native VLAN
+  Fix: set same native VLAN on both sides</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk native vlan</span> <span class="val">99</span>  <span class="cm">! match both ends</span>
+
+<span class="cm">━━━ STEP 5: STP blocking the VLAN on this port? ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show spanning-tree vlan</span> <span class="val">30</span>
+<span class="cm">  Port state = BLK → STP has blocked this VLAN on this port
+  Check if correct root bridge is elected</span></code>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- SLOW / HIGH LATENCY -->
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Scenario</span>
+      <div class="card-info"><div class="card-title">🟡 Network is slow — high latency or packet loss</div><div class="card-sub">Congestion, duplex mismatch, errors on interface, broadcast storm</div></div><span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="cmd"><div class="cmd-lbl">Performance and latency troubleshooting</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">━━━ STEP 1: Check for interface errors ━━━</span>
+<span class="pr">R1# </span><span class="kw">show interfaces gi0/0</span>
+<span class="cm">  Input errors, CRC errors  → bad cable or NIC (L1 problem)
+  Output drops, output queue → congestion (link saturated)
+  Collisions                 → duplex mismatch (half vs full)
+  Runts / Giants             → frame size problems</span>
+
+<span class="cm">━━━ STEP 2: Check duplex and speed ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces gi0/1</span>
+<span class="cm">  "Half-duplex" when it should be Full → major performance killer
+  Mismatched duplex = tons of late collisions</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">duplex full</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">speed</span> <span class="val">1000</span>     <span class="cm">! or use "speed auto" + "duplex auto"</span>
+
+<span class="cm">━━━ STEP 3: Check CPU load (is router/switch overloaded?) ━━━</span>
+<span class="pr">R1# </span><span class="kw">show processes cpu sorted</span>
+<span class="cm">  CPU 5min% above 70%? → check top process
+  "IP Input" process high → might be receiving too much traffic
+  "ARP Input" very high  → possible ARP flood/broadcast storm</span>
+
+<span class="cm">━━━ STEP 4: Check for broadcast storm ━━━</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces</span> <span class="val">gi0/1</span>
+<span class="cm">  "broadcasts" counter shooting up fast → storm or loop
+  Check spanning-tree — are all ports in correct state?</span>
+<span class="pr">SW1# </span><span class="kw">show spanning-tree summary</span>
+
+<span class="cm">━━━ STEP 5: Check link utilization ━━━</span>
+<span class="pr">R1# </span><span class="kw">show interfaces gi0/0 | include rate</span>
+<span class="cm">  "5 minute input rate" near link capacity → upgrade link or add QoS</span></code>
+      </div>
+      <div class="tip">Duplex mismatch is one of the most common performance issues in real networks. One side auto-negotiates full-duplex, other side is hardcoded half-duplex. You get collisions, retransmits, and terrible performance. Always hardcode both ends or leave both on auto.</div>
+    </div></div>
+  </div>
+
+</section>
+
   </main>
 </div>
 
-<script>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
 // ── THEME ──
 const html=document.documentElement,chk=document.getElementById('themeChk');
 const saved=localStorage.getItem('nr-theme')||'dark';
@@ -937,7 +2312,7 @@ document.getElementById('search').addEventListener('input',function(){
   const q=this.value.toLowerCase().trim();
   document.querySelectorAll('.sec').forEach(sec=>{
     const cards=sec.querySelectorAll('.card');let any=false;
-    cards.forEach(card=>{
+     cards.forEach(card=>{
       const m=!q||card.textContent.toLowerCase().includes(q);
       card.classList.toggle('hidden',!m);if(m)any=true;
     });
