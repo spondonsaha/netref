@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCNA Field Reference — Network Engineer Cheatsheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"] {
+  --bg:#0a0e14;--bg2:#0f1520;--bg3:#141c2e;--surface:#1a2438;
+  --border:#263552;--border2:#2e3f60;--text:#c8d8f0;--text2:#7a96bf;--text3:#4a6080;
+  --accent:#4fc3f7;--green:#69ffb0;--yellow:#ffd764;--red:#ff6b8a;
+  --purple:#bb86fc;--orange:#ffab64;--teal:#40e0c8;
+  --cmd-bg:#08111a;--cmd-bdr:#2a5040;--cmd-text:#7fffc4;
+  --hbg:linear-gradient(135deg,#0a0e14 0%,#0d1829 50%,#0f1c30 100%);
+  --logo:#fff;--note-bg:#1a1a00;--note-bdr:#3a3800;--note-txt:#c8be70;
+  --tip-bg:#001a12;--tip-bdr:#003020;--tip-txt:#40e0c8;
+  --tog-bg:#1a2438;--tog-knob:#4fc3f7;--shadow:0 2px 16px rgba(0,0,0,.45);
+}
+[data-theme="light"] {
+  --bg:#f2f5fb;--bg2:#ffffff;--bg3:#eaeff8;--surface:#e2e8f4;
+  --border:#ccd4e8;--border2:#b0bcd4;--text:#162040;--text2:#3a507a;--text3:#7090b8;
+  --accent:#005fa8;--green:#0a6a38;--yellow:#8a5200;--red:#b0002a;
+  --purple:#5828b0;--orange:#b84000;--teal:#006858;
+  --cmd-bg:#f0f4fc;--cmd-bdr:#9cc8b0;--cmd-text:#085028;
+  --hbg:linear-gradient(135deg,#ffffff 0%,#eef3fc 60%,#e6eefa 100%);
+  --logo:#162040;--note-bg:#fffbe6;--note-bdr:#c8a800;--note-txt:#6a4800;
+  --tip-bg:#e6faf6;--tip-bdr:#008870;--tip-txt:#004838;
+  --tog-bg:#ccd4e8;--tog-knob:#005fa8;--shadow:0 2px 12px rgba(0,0,0,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;transition:background .22s,color .22s;}
+
+/* HEADER */
+header{background:var(--hbg);border-bottom:1px solid var(--border);padding:1.5rem 2rem 0;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);box-shadow:var(--shadow);}
+.hrow{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;}
+.logo h1{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;color:var(--logo);}
+.logo h1 span{color:var(--accent);}
+.logo p{font-size:.65rem;color:var(--text3);font-family:'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:1px;}
+#search{flex:1;min-width:160px;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.78rem;outline:none;transition:border-color .18s,background .22s;}
+#search::placeholder{color:var(--text3);}
+#search:focus{border-color:var(--accent);}
+.tog-wrap{display:flex;align-items:center;gap:7px;margin-left:auto;flex-shrink:0;}
+.tog-wrap span{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;}
+.tog{position:relative;width:42px;height:22px;cursor:pointer;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-track{position:absolute;inset:0;background:var(--tog-bg);border-radius:11px;border:1px solid var(--border2);transition:background .22s;}
+.tog-knob{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--tog-knob);transition:transform .22s,background .22s;}
+#themeChk:checked~.tog-knob{transform:translateX(20px);}
+nav{max-width:1400px;margin:0 auto;padding:0 2rem;display:flex;gap:3px;flex-wrap:wrap;margin-top:.8rem;border-top:1px solid var(--border);padding-top:.75rem;padding-bottom:.55rem;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--text3);text-decoration:none;padding:4px 10px;border-radius:4px;border:1px solid transparent;transition:all .14s;white-space:nowrap;letter-spacing:.04em;}
+nav a:hover{color:var(--accent);border-color:var(--border2);background:var(--surface);}
+
+/* LAYOUT */
+.wrap{max-width:1400px;margin:0 auto;padding:2rem;display:grid;grid-template-columns:240px 1fr;gap:2rem;align-items:start;}
+.sidebar{position:sticky;top:155px;}
+.toc{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem;transition:background .22s,border-color .22s;}
+.toc h3{font-family:'JetBrains Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:.8rem;}
+.toc-gl{font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);padding:2px 8px;opacity:.55;margin:.4rem 0 2px;}
+.toc-a{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:6px;text-decoration:none;color:var(--text2);font-size:.74rem;transition:all .14s;margin-bottom:1px;}
+.toc-a:hover{color:var(--text);background:var(--surface);}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+main{min-width:0;}
+
+/* SECTION */
+.sec{margin-bottom:2.6rem;animation:fu .32s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-hdr{display:flex;align-items:center;gap:11px;margin-bottom:1.2rem;padding-bottom:.65rem;border-bottom:1px solid var(--border);}
+.sec-ico{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.sec-hdr h2{font-size:1.05rem;font-weight:700;color:var(--text);}
+.sec-hdr p{font-size:.7rem;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:1px;}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:.8rem;overflow:hidden;transition:border-color .18s,background .22s;}
+.card:hover{border-color:var(--border2);}
+.card-hdr{padding:.85rem 1.1rem;display:flex;align-items:flex-start;gap:10px;cursor:pointer;user-select:none;}
+.card-hdr:hover .card-title{color:var(--accent);}
+.badge{font-family:'JetBrains Mono',monospace;font-size:.56rem;padding:3px 7px;border-radius:4px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;flex-shrink:0;margin-top:2px;}
+.card-info{flex:1;}
+.card-title{font-size:.86rem;font-weight:600;color:var(--text);transition:color .14s;}
+.card-sub{font-size:.7rem;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.chev{color:var(--text3);font-size:.72rem;transition:transform .24s;margin-top:3px;}
+.cbody{max-height:0;overflow:hidden;transition:max-height .36s ease;}
+.cbody.open{max-height:4000px;}
+.card.open .chev{transform:rotate(90deg);}
+.ccontent{padding:0 1.1rem 1.1rem;border-top:1px solid var(--border);}
+
+/* META GRID */
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:1rem 0;}
+.mb{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px 12px;transition:background .22s;}
+.mb label{font-family:'JetBrains Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:5px;}
+.mb p{font-size:.74rem;color:var(--text2);line-height:1.5;}
+
+/* CMD BLOCKS */
+.cmd{background:var(--cmd-bg);border:1px solid var(--cmd-bdr);border-left:3px solid var(--green);border-radius:8px;padding:12px 14px;margin:9px 0;position:relative;transition:background .22s,border-color .22s;}
+.cmd-lbl{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px;}
+.cmd code{font-family:'JetBrains Mono',monospace;font-size:.77rem;color:var(--cmd-text);display:block;line-height:1.85;white-space:pre;overflow-x:auto;}
+.cmd code .kw{color:var(--accent);}
+.cmd code .val{color:var(--yellow);}
+.cmd code .cm{color:var(--text3);font-style:italic;}
+.cmd code .pr{color:var(--text3);user-select:none;}
+.cbtn{position:absolute;top:9px;right:9px;background:var(--surface);border:1px solid var(--border2);border-radius:4px;color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:3px 8px;cursor:pointer;transition:all .14s;}
+.cbtn:hover{color:var(--accent);border-color:var(--accent);}
+.note{background:var(--note-bg);border:1px solid var(--note-bdr);border-left:3px solid var(--yellow);border-radius:6px;padding:8px 12px;font-size:.74rem;color:var(--note-txt);margin:7px 0;font-family:'JetBrains Mono',monospace;transition:background .22s;}
+.note::before{content:"⚠ NOTE: ";font-weight:600;}
+.tip{background:var(--tip-bg);border:1px solid var(--tip-bdr);border-left:3px solid var(--teal);border-radius:6px;padding:8px 12px;font-size:.74rem;color:var(--tip-txt);margin:7px 0;font-family:'JetBrains Mono',monospace;transition:background .22s;}
+.tip::before{content:"💡 TIP: ";font-weight:600;}
+
+/* TABLE */
+.rt{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.7rem;margin:9px 0;}
+.rt th{background:var(--surface);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-size:.58rem;padding:6px 10px;text-align:left;border:1px solid var(--border);}
+.rt td{padding:6px 10px;border:1px solid var(--border);color:var(--text2);vertical-align:top;transition:background .14s;}
+.rt tr:hover td{background:var(--surface);}
+.rt td:first-child{color:var(--green);font-weight:500;}
+
+/* BADGE COLORS */
+.b-exec{background:#1a2e10;color:#7fd860;border:1px solid #2a4a18;}
+.b-glob{background:#10201a;color:#40e0c8;border:1px solid #1a3830;}
+.b-intf{background:#10182a;color:#4fc3f7;border:1px solid #1a2845;}
+.b-rtr{background:#2a1a10;color:#ffab64;border:1px solid #452a18;}
+.b-info{background:#0a1a2a;color:#60a0e0;border:1px solid #1a3050;}
+.b-new{background:#102a10;color:#a0e060;border:1px solid #1a4a18;}
+.b-sec{background:#2a0a10;color:#ff9090;border:1px solid #501828;}
+[data-theme="light"] .b-exec{background:#e8f5e0;color:#1e5808;border:1px solid #a0d880;}
+[data-theme="light"] .b-glob{background:#e0f5f0;color:#005848;border:1px solid #78c8b8;}
+[data-theme="light"] .b-intf{background:#e0eef8;color:#004280;border:1px solid #78b0e0;}
+[data-theme="light"] .b-rtr{background:#faf0e0;color:#783a00;border:1px solid #d8b870;}
+[data-theme="light"] .b-info{background:#e8f0fa;color:#003480;border:1px solid #88a8e0;}
+[data-theme="light"] .b-new{background:#eaf5e0;color:#185000;border:1px solid #88c858;}
+[data-theme="light"] .b-sec{background:#faecec;color:#900020;border:1px solid #e09090;}
+
+/* STEPS LIST */
+.sl{list-style:none;counter-reset:s;margin:1rem 0;}
+.sl li{counter-increment:s;padding:.5rem .8rem .5rem 2.3rem;border-left:2px solid var(--border2);margin-bottom:5px;position:relative;font-size:.78rem;color:var(--text2);}
+.sl li::before{content:counter(s);position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--surface);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--accent);}
+.sl li strong{color:var(--text);font-weight:600;}
+
+/* FLOW */
+.flow{counter-reset:f;}
+.fstep{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;}
+.fstep::before{counter-increment:f;content:counter(f);width:20px;height:20px;background:var(--surface);border:1px solid var(--border2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--accent);flex-shrink:0;margin-top:2px;}
+.ft{font-size:.8rem;font-weight:600;color:var(--text);}
+.fc{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--green);margin-top:2px;}
+
+/* QUICK GRID */
+.qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:1rem 0;}
+.qc{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:10px 12px;transition:background .22s;}
+.qc .qcmd{font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--green);margin-bottom:3px;}
+.qc .qdesc{font-size:.7rem;color:var(--text3);}
+
+.hidden{display:none!important;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+@media(max-width:950px){.wrap{grid-template-columns:1fr;}.sidebar{display:none;}.mg{grid-template-columns:1fr;}header{position:relative;}}
+@media(max-width:600px){header{padding:1.1rem 1rem 0;}nav{padding:0 1rem;padding-top:.7rem;}.wrap{padding:1rem;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo">
+      <h1>NET<span>REF</span></h1>
+      <p>CCNA Field Reference — v2.1 — IOS 15.x+</p>
+    </div>
+    <input type="text" id="search" placeholder="Search commands, concepts, keywords…">
+    <div class="tog-wrap">
+      <span>☀️</span>
+      <label class="tog">
+        <input type="checkbox" id="themeChk">
+        <div class="tog-track"></div>
+        <div class="tog-knob"></div>
+      </label>
+      <span>🌙</span>
+    </div>
+  </div>
+  <nav>
+    <a href="#start">Basic Setup</a>
+    <a href="#router">Router</a>
+    <a href="#switch">Switch</a>
+    <a href="#vlans">VLANs/Trunk</a>
+    <a href="#stp">STP</a>
+    <a href="#routing">Static Routes</a>
+    <a href="#ospf">OSPF</a>
+    <a href="#nat">NAT/PAT</a>
+    <a href="#acl">ACLs</a>
+    <a href="#dhcp">DHCP/DNS</a>
+    <a href="#portsec">Port Security</a>
+    <a href="#ipv6">IPv6</a>
+    <a href="#wireless">Wireless</a>
+    <a href="#tsht">Troubleshoot</a>
+  </nav>
+</header>
+
+<div class="wrap">
+  <aside class="sidebar">
+    <div class="toc">
+      <h3>Jump to Section</h3>
+      <div class="toc-gl">— First Steps</div>
+      <a href="#start" class="toc-a"><span class="dot" style="background:#a0e060"></span>Basic Setup</a>
+      <a href="#router" class="toc-a"><span class="dot" style="background:#ffab64"></span>Router Config</a>
+      <a href="#switch" class="toc-a"><span class="dot" style="background:#4fc3f7"></span>Switch Config</a>
+      <div class="toc-gl">— Layer 2</div>
+      <a href="#vlans" class="toc-a"><span class="dot" style="background:#4fc3f7"></span>VLANs & Trunking</a>
+      <a href="#stp" class="toc-a"><span class="dot" style="background:#ffd764"></span>Spanning Tree</a>
+      <div class="toc-gl">— Layer 3</div>
+      <a href="#routing" class="toc-a"><span class="dot" style="background:#ffab64"></span>Static Routing</a>
+      <a href="#ospf" class="toc-a"><span class="dot" style="background:#bb86fc"></span>OSPF</a>
+      <a href="#nat" class="toc-a"><span class="dot" style="background:#40e0c8"></span>NAT / PAT</a>
+      <div class="toc-gl">— Services</div>
+      <a href="#acl" class="toc-a"><span class="dot" style="background:#ff6b8a"></span>ACLs</a>
+      <a href="#dhcp" class="toc-a"><span class="dot" style="background:#69ffb0"></span>DHCP / DNS</a>
+      <a href="#portsec" class="toc-a"><span class="dot" style="background:#ffd764"></span>Port Security</a>
+      <a href="#ipv6" class="toc-a"><span class="dot" style="background:#4fc3f7"></span>IPv6</a>
+      <a href="#wireless" class="toc-a"><span class="dot" style="background:#ffab64"></span>Wireless</a>
+      <a href="#tsht" class="toc-a"><span class="dot" style="background:#ff6b8a"></span>Troubleshoot</a>
+    </div>
+  </aside>
+
+  <main id="mc">
+
+<!-- ════════ BASIC SETUP ════════ -->
+<section class="sec" id="start">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#102a10;">🚀</div>
+    <div><h2>Basic Device Setup — First Steps</h2><p>the exact order to configure any new cisco device from scratch</p></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr">
+      <span class="badge b-new">Checklist</span>
+      <div class="card-info"><div class="card-title">Universal First-Boot Checklist (Router & Switch)</div><div class="card-sub">Do these in order every time — no exceptions</div></div>
+      <span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <ul class="sl">
+        <li><strong>Set hostname</strong> — identifies device in logs and CLI prompt</li>
+        <li><strong>Disable DNS lookup</strong> — prevents router hanging on typos</li>
+        <li><strong>Set enable secret</strong> — encrypted privileged EXEC password</li>
+        <li><strong>Enable service password-encryption</strong> — hashes all plain-text passwords</li>
+        <li><strong>Set MOTD banner</strong> — legal disclaimer before login</li>
+        <li><strong>Configure console password</strong> — physical access protection</li>
+        <li><strong>Configure SSH + VTY lines</strong> — remote management security</li>
+        <li><strong>Create local admin user</strong> — for SSH login local authentication</li>
+        <li><strong>Configure interfaces / SVIs</strong> — reachability</li>
+        <li><strong>Save config</strong> — copy running-config startup-config</li>
+        <li><strong>Verify with show commands</strong> — confirm everything correct</li>
+      </ul>
+      <div class="cmd">
+        <div class="cmd-lbl">Complete First-Boot Template — Paste & Adapt</div>
+        <button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">Router> </span><span class="kw">enable</span>
+<span class="pr">Router# </span><span class="kw">configure terminal</span>
+<span class="pr">Router(config)# </span><span class="kw">hostname</span> <span class="val">R1</span>
+<span class="pr">R1(config)# </span><span class="kw">no ip domain-lookup</span>
+<span class="pr">R1(config)# </span><span class="kw">enable secret</span> <span class="val">StrongPass123!</span>
+<span class="pr">R1(config)# </span><span class="kw">service password-encryption</span>
+<span class="pr">R1(config)# </span><span class="kw">banner motd #</span>
+<span class="val">=========================================
+  AUTHORIZED ACCESS ONLY
+  Disconnect immediately if unauthorized.
+=========================================
+#</span>
+<span class="pr">R1(config)# </span><span class="kw">line console 0</span>
+<span class="pr">R1(config-line)# </span><span class="kw">password</span> <span class="val">Console123!</span>
+<span class="pr">R1(config-line)# </span><span class="kw">login</span>
+<span class="pr">R1(config-line)# </span><span class="kw">logging synchronous</span>
+<span class="pr">R1(config-line)# </span><span class="kw">exec-timeout</span> <span class="val">5 0</span>
+<span class="pr">R1(config-line)# </span><span class="kw">exit</span>
+<span class="pr">R1(config)# </span><span class="kw">username</span> <span class="val">admin</span> <span class="kw">privilege</span> <span class="val">15</span> <span class="kw">secret</span> <span class="val">Admin123!</span>
+<span class="pr">R1(config)# </span><span class="kw">ip domain-name</span> <span class="val">lab.local</span>
+<span class="pr">R1(config)# </span><span class="kw">crypto key generate rsa modulus</span> <span class="val">2048</span>
+<span class="pr">R1(config)# </span><span class="kw">ip ssh version</span> <span class="val">2</span>
+<span class="pr">R1(config)# </span><span class="kw">line vty 0 4</span>
+<span class="pr">R1(config-line)# </span><span class="kw">transport input ssh</span>
+<span class="pr">R1(config-line)# </span><span class="kw">login local</span>
+<span class="pr">R1(config-line)# </span><span class="kw">exec-timeout</span> <span class="val">10 0</span>
+<span class="pr">R1(config-line)# </span><span class="kw">exit</span>
+<span class="pr">R1(config)# </span><span class="kw">end</span>
+<span class="pr">R1# </span><span class="kw">copy running-config startup-config</span></code>
+      </div>
+      <div class="tip">Use "do show run" from any config mode to check your work without exiting back to privileged EXEC.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ ROUTER CONFIG ════════ -->
+<section class="sec" id="router">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#2a1a00;">🔀</div>
+    <div><h2>Router Configuration</h2><p>ethernet, serial, loopback interfaces, clock rate, sub-interfaces</p></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr">
+      <span class="badge b-rtr">Router</span>
+      <div class="card-info"><div class="card-title">Ethernet & Serial Interface Setup</div><div class="card-sub">Assign IPs, bring up interfaces, set descriptions — router ports are DOWN by default</div></div>
+      <span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Key Rule</label><p>Router interfaces are ADMINISTRATIVELY DOWN by default. Always run <strong>no shutdown</strong> on every interface you configure. If it stays down/down — check the cable or the other end.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Loopback Interface</label><p>A virtual interface that never goes down. Use as OSPF/BGP router-id, management reachability, and testing source. Create with "interface Loopback0".</p></div>
+      </div>
+      <div class="cmd">
+        <div class="cmd-lbl">Ethernet Interfaces (LAN + WAN)</div>
+        <button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">GigabitEthernet0/0</span>
+<span class="pr">R1(config-if)# </span><span class="kw">description</span> <span class="val">LAN - Finance Department</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip address</span> <span class="val">192.168.10.1 255.255.255.0</span>
+<span class="pr">R1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">GigabitEthernet0/1</span>
+<span class="pr">R1(config-if)# </span><span class="kw">description</span> <span class="val">WAN - Uplink to ISP</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip address</span> <span class="val">203.0.113.2 255.255.255.252</span>
+<span class="pr">R1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">! Loopback — never goes down, use for OSPF router-id</span>
+<span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">Loopback0</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip address</span> <span class="val">1.1.1.1 255.255.255.255</span>
+<span class="pr">R1(config-if)# </span><span class="kw">description</span> <span class="val">OSPF Router-ID / Management</span></code>
+      </div>
+      <div class="cmd">
+        <div class="cmd-lbl">Serial Interface (WAN / Lab)</div>
+        <button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">Serial0/0/0</span>
+<span class="pr">R1(config-if)# </span><span class="kw">description</span> <span class="val">WAN Link to R2</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip address</span> <span class="val">10.0.0.1 255.255.255.252</span>
+<span class="pr">R1(config-if)# </span><span class="kw">clock rate</span> <span class="val">64000</span>   <span class="cm">! DCE side ONLY — check with show controllers</span>
+<span class="pr">R1(config-if)# </span><span class="kw">bandwidth</span> <span class="val">64</span>       <span class="cm">! Kbps — affects OSPF cost</span>
+<span class="pr">R1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">! Determine DCE vs DTE side</span>
+<span class="pr">R1# </span><span class="kw">show controllers</span> <span class="val">s0/0/0</span></code>
+      </div>
+      <div class="cmd">
+        <div class="cmd-lbl">Verify Router</div>
+        <button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1# </span><span class="kw">show ip interface brief</span>           <span class="cm">! all interfaces at a glance</span>
+<span class="pr">R1# </span><span class="kw">show interfaces</span> <span class="val">gi0/0</span>            <span class="cm">! stats, errors, duplex, speed</span>
+<span class="pr">R1# </span><span class="kw">show interfaces description</span>
+<span class="pr">R1# </span><span class="kw">show ip route</span>                     <span class="cm">! C = connected, S = static</span>
+<span class="pr">R1# </span><span class="kw">show arp</span></code>
+      </div>
+      <div class="note">If interface shows "administratively down" — you forgot "no shutdown". If "down/down" — physical problem: check cable, speed/duplex mismatch, or the other end is down.</div>
+    </div></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr">
+      <span class="badge b-rtr">Sub-If</span>
+      <div class="card-info"><div class="card-title">Router-on-a-Stick — Sub-Interfaces for Inter-VLAN Routing</div><div class="card-sub">One physical port carries all VLANs — must pair with a trunk on the switch</div></div>
+      <span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">What & Why</label><p>When only one physical link exists between router and switch but you need to route between multiple VLANs. Each VLAN gets a logical sub-interface on the router.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Switch requirement</label><p>The connected switch port MUST be a trunk. The router receives 802.1Q tagged frames and processes each VLAN on the matching sub-interface.</p></div>
+      </div>
+      <div class="cmd">
+        <div class="cmd-lbl">Sub-Interface Configuration</div>
+        <button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">gi0/0</span>
+<span class="pr">R1(config-if)# </span><span class="kw">no ip address</span>               <span class="cm">! no IP on physical — only on subs</span>
+<span class="pr">R1(config-if)# </span><span class="kw">no shutdown</span>                <span class="cm">! bring physical UP first</span>
+
+<span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">gi0/0.10</span>            <span class="cm">! VLAN 10 sub-interface</span>
+<span class="pr">R1(config-subif)# </span><span class="kw">description</span> <span class="val">VLAN10-Finance</span>
+<span class="pr">R1(config-subif)# </span><span class="kw">encapsulation dot1Q</span> <span class="val">10</span>
+<span class="pr">R1(config-subif)# </span><span class="kw">ip address</span> <span class="val">192.168.10.1 255.255.255.0</span>
+
+<span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">gi0/0.20</span>
+<span class="pr">R1(config-subif)# </span><span class="kw">description</span> <span class="val">VLAN20-HR</span>
+<span class="pr">R1(config-subif)# </span><span class="kw">encapsulation dot1Q</span> <span class="val">20</span>
+<span class="pr">R1(config-subif)# </span><span class="kw">ip address</span> <span class="val">192.168.20.1 255.255.255.0</span>
+
+<span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">gi0/0.99</span>
+<span class="pr">R1(config-subif)# </span><span class="kw">encapsulation dot1Q</span> <span class="val">99 native</span>   <span class="cm">! match switch native VLAN</span>
+<span class="pr">R1(config-subif)# </span><span class="kw">ip address</span> <span class="val">192.168.99.1 255.255.255.0</span></code>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ SWITCH CONFIG ════════ -->
+<section class="sec" id="switch">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#0a1e30;">🖧</div>
+    <div><h2>Switch Configuration</h2><p>management SVI, default gateway, speed/duplex, L3 switching, routed ports</p></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr">
+      <span class="badge b-intf">Switch</span>
+      <div class="card-info"><div class="card-title">Switch Management — SVI & Default Gateway</div><div class="card-sub">Give a switch an IP address so you can SSH into it remotely</div></div>
+      <span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">What is SVI?</label><p>Switched Virtual Interface — a Layer 3 virtual interface on a VLAN. This gives the switch itself an IP for management. It is NOT a physical port — it's a virtual interface representing the VLAN.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Default Gateway</label><p>Switches need a default gateway to communicate outside their local subnet. Set this to the router's IP on the management VLAN. Without it, you can only SSH from the same subnet.</p></div>
+      </div>
+      <div class="cmd">
+        <div class="cmd-lbl">Switch Management IP + SSH</div>
+        <button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! Step 1: Create management VLAN</span>
+<span class="pr">SW1(config)# </span><span class="kw">vlan</span> <span class="val">99</span>
+<span class="pr">SW1(config-vlan)# </span><span class="kw">name</span> <span class="val">MANAGEMENT</span>
+
+<span class="cm">! Step 2: SVI — virtual interface for this VLAN</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface vlan</span> <span class="val">99</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">description</span> <span class="val">Management Interface</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">ip address</span> <span class="val">192.168.99.10 255.255.255.0</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">! Step 3: Default gateway pointing to router</span>
+<span class="pr">SW1(config)# </span><span class="kw">ip default-gateway</span> <span class="val">192.168.99.1</span>
+
+<span class="cm">! Step 4: SSH setup (same as router)</span>
+<span class="pr">SW1(config)# </span><span class="kw">ip domain-name</span> <span class="val">lab.local</span>
+<span class="pr">SW1(config)# </span><span class="kw">crypto key generate rsa modulus</span> <span class="val">2048</span>
+<span class="pr">SW1(config)# </span><span class="kw">ip ssh version</span> <span class="val">2</span>
+<span class="pr">SW1(config)# </span><span class="kw">username</span> <span class="val">admin</span> <span class="kw">privilege</span> <span class="val">15</span> <span class="kw">secret</span> <span class="val">Admin123!</span>
+<span class="pr">SW1(config)# </span><span class="kw">line vty 0 15</span>              <span class="cm">! switches have 16 VTY lines (0-15)</span>
+<span class="pr">SW1(config-line)# </span><span class="kw">transport input ssh</span>
+<span class="pr">SW1(config-line)# </span><span class="kw">login local</span>
+<span class="pr">SW1(config-line)# </span><span class="kw">exec-timeout</span> <span class="val">10 0</span>
+
+<span class="cm">! Step 5: Put a physical port into management VLAN</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">fa0/24</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport mode access</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport access vlan</span> <span class="val">99</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span></code>
+      </div>
+      <div class="cmd">
+        <div class="cmd-lbl">Speed, Duplex & Port Hardening</div>
+        <button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! Hard-code speed/duplex on server + uplink ports</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">fa0/1</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">speed</span> <span class="val">100</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">duplex full</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">description</span> <span class="val">PC - Finance Floor 1</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">! Shut down and park unused ports (security best practice)</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface range</span> <span class="val">fa0/10-24</span>
+<span class="pr">SW1(config-if-range)# </span><span class="kw">switchport mode access</span>
+<span class="pr">SW1(config-if-range)# </span><span class="kw">switchport access vlan</span> <span class="val">999</span>  <span class="cm">! dead VLAN — no SVI/routing</span>
+<span class="pr">SW1(config-if-range)# </span><span class="kw">shutdown</span>
+
+<span class="pr">SW1# </span><span class="kw">show interfaces status</span>            <span class="cm">! speed, duplex, VLAN per port</span>
+<span class="pr">SW1# </span><span class="kw">show ip interface brief</span></code>
+      </div>
+      <div class="tip">Hard-code speed and duplex on server ports. Auto-negotiation failures cause duplex mismatches which show up as late collisions and CRC errors — symptoms that look like cable issues.</div>
+    </div></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr">
+      <span class="badge b-intf">L3 Switch</span>
+      <div class="card-info"><div class="card-title">Layer 3 Switch — ip routing, SVIs & Routed Ports</div><div class="card-sub">Enable inter-VLAN routing on the switch itself — no external router needed</div></div>
+      <span class="chev">▶</span>
+    </div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Routed Port vs SVI</label><p>Routed port: physical port with IP address, no VLAN. Used for point-to-point uplinks to routers. SVI: virtual interface for an entire VLAN. Use SVIs for inter-VLAN routing.</p></div>
+        <div class="mb"><label style="color:var(--red)">ip routing — #1 Mistake</label><p>Forgetting "ip routing" is the most common L3 switch mistake. Without it, SVIs exist but the switch silently drops packets between VLANs. Always verify it's in the running config.</p></div>
+      </div>
+      <div class="cmd">
+        <div class="cmd-lbl">L3 Switch Full Setup</div>
+        <button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! CRITICAL: Enable Layer 3 routing on the switch</span>
+<span class="pr">SW1(config)# </span><span class="kw">ip routing</span>
+
+<span class="cm">! Create SVIs — these become the default gateways for each VLAN</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface vlan</span> <span class="val">10</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">ip address</span> <span class="val">192.168.10.1 255.255.255.0</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface vlan</span> <span class="val">20</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">ip address</span> <span class="val">192.168.20.1 255.255.255.0</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">! Routed uplink port to router (no VLAN, acts like router interface)</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">gi0/1</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no switchport</span>                <span class="cm">! converts from L2 to L3 port</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">ip address</span> <span class="val">10.0.0.2 255.255.255.252</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+
+<span class="cm">! Default route to upstream router</span>
+<span class="pr">SW1(config)# </span><span class="kw">ip route</span> <span class="val">0.0.0.0 0.0.0.0 10.0.0.1</span>
+
+<span class="pr">SW1# </span><span class="kw">show ip route</span>
+<span class="pr">SW1# </span><span class="kw">show ip interface brief</span></code>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ VLANs ════════ -->
+<section class="sec" id="vlans">
+  <div class="sec-hdr">
+    <div class="sec-ico" style="background:#0a1e30;">🔀</div>
+    <div><h2>VLANs & Trunking</h2><p>virtual lans, 802.1q, access ports, trunk ports, native vlan, DTP</p></div>
+  </div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Concept</span><div class="card-info"><div class="card-title">VLAN — Virtual Local Area Network</div><div class="card-sub">Logical broadcast domain segmentation on a switch</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">What is it?</label><p>A VLAN logically separates devices into isolated broadcast domains. Devices in different VLANs can't communicate without a Layer 3 device (router or L3 switch).</p></div>
+        <div class="mb"><label style="color:var(--teal)">When to use?</label><p>Separate departments, isolate servers, segment guest WiFi, reduce broadcast traffic, enforce security between groups.</p></div>
+        <div class="mb"><label style="color:var(--green)">Why it matters</label><p>Without VLANs, one broadcast hits every device. VLANs shrink broadcast domains, improving performance and security with no extra hardware.</p></div>
+        <div class="mb"><label style="color:var(--accent)">Reserved VLANs</label><p>VLAN 1 = native default (never delete). VLANs 1002-1005 reserved for legacy. Use 2-1001. Best practice: change native VLAN away from 1.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">VLAN Creation & Access Port Assignment</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">SW1(config)# </span><span class="kw">vlan</span> <span class="val">10</span>
+<span class="pr">SW1(config-vlan)# </span><span class="kw">name</span> <span class="val">FINANCE</span>
+<span class="pr">SW1(config)# </span><span class="kw">vlan</span> <span class="val">20</span>
+<span class="pr">SW1(config-vlan)# </span><span class="kw">name</span> <span class="val">HR</span>
+<span class="pr">SW1(config)# </span><span class="kw">vlan</span> <span class="val">99</span>
+<span class="pr">SW1(config-vlan)# </span><span class="kw">name</span> <span class="val">MANAGEMENT</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">fa0/1</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport mode access</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport access vlan</span> <span class="val">10</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+<span class="pr">SW1(config)# </span><span class="kw">interface range</span> <span class="val">fa0/2-10</span>
+<span class="pr">SW1(config-if-range)# </span><span class="kw">switchport mode access</span>
+<span class="pr">SW1(config-if-range)# </span><span class="kw">switchport access vlan</span> <span class="val">20</span>
+<span class="pr">SW1# </span><span class="kw">show vlan brief</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces fa0/1 switchport</span></code>
+      </div>
+    </div></div>
+  </div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">Trunk</span><div class="card-info"><div class="card-title">Trunk Ports (802.1Q) — The Highway Between Switches</div><div class="card-sub">Carry multiple VLANs on one link using 802.1Q tags — always set native VLAN</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">What is a trunk?</label><p>A trunk carries traffic from MULTIPLE VLANs between switches. Uses 802.1Q tags to label each frame. Without trunks, you'd need a separate physical cable per VLAN between switches.</p></div>
+        <div class="mb"><label style="color:var(--red)">Native VLAN warning</label><p>Native VLAN travels UNTAGGED. Both trunk ends MUST match or you get CDP warnings, STP issues, and VLAN hopping vulnerability. Change from default VLAN 1. Match both sides always.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Trunk Port Configuration</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">gi0/1</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk encapsulation dot1q</span>      <span class="cm">! older L3 switches need this</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport mode trunk</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk native vlan</span> <span class="val">99</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk allowed vlan</span> <span class="val">10,20,30,99</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport nonegotiate</span>                      <span class="cm">! disable DTP</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk allowed vlan add</span> <span class="val">40</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport trunk allowed vlan remove</span> <span class="val">30</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces trunk</span>
+<span class="pr">SW1# </span><span class="kw">show interfaces gi0/1 switchport</span></code>
+      </div>
+      <div class="note">Native VLAN mismatch causes STP topology changes and CDP error messages. Set native VLAN explicitly on BOTH ends to the same non-default VLAN.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ STP ════════ -->
+<section class="sec" id="stp">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#2a2000;">🌲</div><div><h2>Spanning Tree Protocol</h2><p>PVST+, RSTP, root bridge, PortFast, BPDU Guard, port roles</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">STP</span><div class="card-info"><div class="card-title">STP — What, Why, When + Configuration</div><div class="card-sub">Prevents Layer 2 loops — without STP, redundant links create broadcast storms</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">What is STP?</label><p>Prevents loops in switched networks by electing a root bridge and blocking redundant ports. Without it, broadcast storms crash entire networks in seconds.</p></div>
+        <div class="mb"><label style="color:var(--teal)">RSTP Port States</label><p>Discarding → Learning → Forwarding. RSTP converges in &lt;1 second vs 30-50 seconds for classic STP. Always use rapid-pvst on modern networks.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">STP Configuration</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">SW1(config)# </span><span class="kw">spanning-tree mode rapid-pvst</span>
+<span class="pr">SW1(config)# </span><span class="kw">spanning-tree vlan</span> <span class="val">10</span> <span class="kw">root primary</span>
+<span class="pr">SW1(config)# </span><span class="kw">spanning-tree vlan</span> <span class="val">20</span> <span class="kw">root secondary</span>
+<span class="pr">SW1(config)# </span><span class="kw">spanning-tree vlan</span> <span class="val">10</span> <span class="kw">priority</span> <span class="val">4096</span>    <span class="cm">! manual — step by 4096</span>
+<span class="cm">! PortFast — end devices ONLY, never on inter-switch links</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">spanning-tree portfast</span>
+<span class="pr">SW1(config)# </span><span class="kw">spanning-tree portfast default</span>           <span class="cm">! all access ports globally</span>
+<span class="cm">! BPDU Guard — errdisable port if BPDU received</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">spanning-tree bpduguard enable</span>
+<span class="pr">SW1(config)# </span><span class="kw">spanning-tree portfast bpduguard default</span>
+<span class="pr">SW1(config)# </span><span class="kw">errdisable recovery cause bpduguard</span>
+<span class="pr">SW1# </span><span class="kw">show spanning-tree vlan</span> <span class="val">10</span>
+<span class="pr">SW1# </span><span class="kw">show spanning-tree summary</span></code>
+      </div>
+      <div class="note">NEVER enable PortFast on a switch-to-switch port. It skips STP listening/learning and can create loops instantly.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ STATIC ROUTING ════════ -->
+<section class="sec" id="routing">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#1a1000;">🛣</div><div><h2>Static Routing</h2><p>static routes, default routes, floating static, administrative distance</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-rtr">Router</span><div class="card-info"><div class="card-title">Static & Default Routes</div><div class="card-sub">Manually define next-hop paths — predictable, zero protocol overhead</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">When to use static?</label><p>Stub networks with one exit, small networks, floating backup routes, specific traffic steering. NOT scalable for large networks — use OSPF instead.</p></div>
+        <div class="mb"><label style="color:var(--teal)">AD Values</label><p>Connected=0, Static=1, EIGRP=90, OSPF=110, RIP=120. Lower = more trusted. Floating static uses high AD so it only activates when main route is gone.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Static Route Types</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! Standard static — next-hop IP preferred</span>
+<span class="pr">R1(config)# </span><span class="kw">ip route</span> <span class="val">192.168.20.0 255.255.255.0 10.0.0.2</span>
+<span class="cm">! Default route — internet gateway</span>
+<span class="pr">R1(config)# </span><span class="kw">ip route</span> <span class="val">0.0.0.0 0.0.0.0 203.0.113.1</span>
+<span class="cm">! Floating static (AD 200 — backup, activates only if OSPF route fails)</span>
+<span class="pr">R1(config)# </span><span class="kw">ip route</span> <span class="val">192.168.20.0 255.255.255.0 10.0.0.2</span> <span class="val">200</span>
+<span class="pr">R1# </span><span class="kw">show ip route</span>
+<span class="pr">R1# </span><span class="kw">show ip route static</span></code>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ OSPF ════════ -->
+<section class="sec" id="ospf">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#1a0a2a;">📡</div><div><h2>OSPF</h2><p>link-state, AD=110, DR/BDR election, cost, areas, authentication</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-rtr">OSPF</span><div class="card-info"><div class="card-title">OSPF Configuration & Tuning</div><div class="card-sub">Dijkstra SPF, cost = ref-BW/interface-BW, must reach Full neighbor state</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">What is OSPF?</label><p>Link-state protocol. Each router builds a complete topology map (LSDB) and runs Dijkstra to find shortest paths. Faster convergence than RIP, scales to enterprise networks.</p></div>
+        <div class="mb"><label style="color:var(--teal)">DR/BDR Election</label><p>On Ethernet, OSPF elects a DR and BDR. Highest priority wins (default=1), tie → highest Router-ID. No pre-emption after election — need a reboot to change DR.</p></div>
+        <div class="mb"><label style="color:var(--green)">Cost Formula</label><p>Cost = Ref-BW / Interface-BW. Default ref=100Mbps so GigE and FastEthernet both get cost=1. Always set "auto-cost reference-bandwidth 1000" on GigE networks.</p></div>
+        <div class="mb"><label style="color:var(--accent)">Neighbor States</label><p>Down→Init→2-Way→ExStart→Exchange→Loading→Full. Always verify neighbors show Full. DROther routers reach 2-Way with each other, Full with DR/BDR only.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">OSPF Configuration</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1(config)# </span><span class="kw">router ospf</span> <span class="val">1</span>
+<span class="pr">R1(config-router)# </span><span class="kw">router-id</span> <span class="val">1.1.1.1</span>             <span class="cm">! set manually — best practice</span>
+<span class="pr">R1(config-router)# </span><span class="kw">auto-cost reference-bandwidth</span> <span class="val">1000</span>  <span class="cm">! match fastest link in Mbps</span>
+<span class="pr">R1(config-router)# </span><span class="kw">network</span> <span class="val">192.168.1.0 0.0.0.255</span> <span class="kw">area</span> <span class="val">0</span>
+<span class="pr">R1(config-router)# </span><span class="kw">network</span> <span class="val">10.0.0.0 0.0.0.3</span> <span class="kw">area</span> <span class="val">0</span>
+<span class="pr">R1(config-router)# </span><span class="kw">passive-interface</span> <span class="val">gi0/0</span>          <span class="cm">! no hellos on user ports</span>
+<span class="pr">R1(config-router)# </span><span class="kw">default-information originate</span>       <span class="cm">! push default route into OSPF</span>
+<span class="cm">! Tuning</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip ospf cost</span> <span class="val">10</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip ospf priority</span> <span class="val">100</span>              <span class="cm">! 0 = never become DR</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip ospf hello-interval</span> <span class="val">5</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip ospf dead-interval</span> <span class="val">20</span>
+<span class="cm">! MD5 Authentication</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip ospf authentication message-digest</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip ospf message-digest-key</span> <span class="val">1 md5 OSPFpass</span>
+<span class="pr">R1# </span><span class="kw">show ip ospf neighbor</span>             <span class="cm">! must show Full state</span>
+<span class="pr">R1# </span><span class="kw">show ip ospf interface brief</span>
+<span class="pr">R1# </span><span class="kw">show ip route ospf</span></code>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ NAT ════════ -->
+<section class="sec" id="nat">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#002a2a;">🔁</div><div><h2>NAT / PAT</h2><p>static nat, dynamic nat, pat overload, inside/outside interfaces</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-rtr">NAT</span><div class="card-info"><div class="card-title">Static NAT, Dynamic NAT & PAT (Overload)</div><div class="card-sub">Translate private IPs to public — always define inside and outside interfaces first</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Static NAT</label><p>One-to-one permanent mapping. One public IP per server. Used for web/mail servers that must be reachable from the internet.</p></div>
+        <div class="mb"><label style="color:var(--green)">PAT (Overload)</label><p>Many hosts share ONE public IP using different port numbers. This is what home routers do. Most common NAT type in production — essential for IPv4 conservation.</p></div>
+        <div class="mb"><label style="color:var(--accent)">Inside vs Outside</label><p>Inside = LAN/internal interface. Outside = WAN/internet interface. Must define BOTH on interfaces or NAT silently does nothing.</p></div>
+        <div class="mb"><label style="color:var(--red)">Common mistake</label><p>Forgetting ip nat inside/outside on interfaces. NAT is skipped without these. Always verify with "show ip nat statistics" — if translations=0, check interface tags.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">PAT (Most Common) + Static NAT</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! Step 1: Tag interfaces</span>
+<span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">gi0/0</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip nat inside</span>
+<span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">gi0/1</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip nat outside</span>
+<span class="cm">! Step 2: ACL matching internal hosts</span>
+<span class="pr">R1(config)# </span><span class="kw">access-list</span> <span class="val">1</span> <span class="kw">permit</span> <span class="val">192.168.0.0 0.0.255.255</span>
+<span class="cm">! Step 3: PAT using exit interface's public IP</span>
+<span class="pr">R1(config)# </span><span class="kw">ip nat inside source list</span> <span class="val">1</span> <span class="kw">interface</span> <span class="val">gi0/1</span> <span class="kw">overload</span>
+<span class="cm">! Static NAT for a server</span>
+<span class="pr">R1(config)# </span><span class="kw">ip nat inside source static</span> <span class="val">192.168.1.10 203.0.113.5</span>
+<span class="pr">R1# </span><span class="kw">show ip nat translations</span>
+<span class="pr">R1# </span><span class="kw">show ip nat statistics</span>
+<span class="pr">R1# </span><span class="kw">clear ip nat translation *</span></code>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ ACL ════════ -->
+<section class="sec" id="acl">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#2a0010;">🔒</div><div><h2>Access Control Lists</h2><p>standard, extended, named ACLs, wildcard masks, placement, sequence numbers</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">ACL</span><div class="card-info"><div class="card-title">Standard vs Extended — Named ACLs</div><div class="card-sub">Implicit deny all at end — first match wins — placement is critical</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Standard (1–99)</label><p>Source IP only. Place CLOSE TO DESTINATION. Simple but imprecise.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Extended (100–199)</label><p>Source, destination, protocol, port. Place CLOSE TO SOURCE. Use named ACLs in production.</p></div>
+        <div class="mb"><label style="color:var(--red)">Critical Rules</label><p>Implicit deny all at end. Top-down — first match wins. Order matters. Add explicit permit at end if needed.</p></div>
+        <div class="mb"><label style="color:var(--green)">Wildcard Mask</label><p>0=must match, 1=ignore. /24 → 0.0.0.255. host = 0.0.0.0. any = 255.255.255.255.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Named Extended ACL — Production Standard</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1(config)# </span><span class="kw">ip access-list extended</span> <span class="val">BLOCK-TELNET</span>
+<span class="pr">R1(config-ext-nacl)# </span><span class="kw">remark</span> <span class="val">Block telnet from HR VLAN</span>
+<span class="pr">R1(config-ext-nacl)# </span><span class="kw">10 deny tcp</span> <span class="val">192.168.20.0 0.0.0.255</span> <span class="kw">any eq</span> <span class="val">23</span>
+<span class="pr">R1(config-ext-nacl)# </span><span class="kw">20 permit ip any any</span>
+<span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">gi0/0</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip access-group</span> <span class="val">BLOCK-TELNET</span> <span class="kw">in</span>
+<span class="cm">! Restrict management access to a specific subnet</span>
+<span class="pr">R1(config)# </span><span class="kw">ip access-list standard</span> <span class="val">MGMT-ONLY</span>
+<span class="pr">R1(config-std-nacl)# </span><span class="kw">permit</span> <span class="val">192.168.99.0 0.0.0.255</span>
+<span class="pr">R1(config)# </span><span class="kw">line vty 0 4</span>
+<span class="pr">R1(config-line)# </span><span class="kw">access-class</span> <span class="val">MGMT-ONLY</span> <span class="kw">in</span>
+<span class="cm">! Delete one entry from named ACL</span>
+<span class="pr">R1(config-ext-nacl)# </span><span class="kw">no</span> <span class="val">10</span>
+<span class="pr">R1# </span><span class="kw">show access-lists</span>
+<span class="pr">R1# </span><span class="kw">show ip interface</span> <span class="val">gi0/0</span></code>
+      </div>
+      <div class="note">Numbered ACLs cannot have single entries deleted — delete and re-enter the whole ACL. Named ACLs let you delete by sequence number. Use named ACLs in production.</div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ DHCP / DNS ════════ -->
+<section class="sec" id="dhcp">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#001a0a;">📬</div><div><h2>DHCP & DNS</h2><p>dhcp server, relay agent, exclusions, dns name-server, static hostname mapping</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-glob">DHCP</span><div class="card-info"><div class="card-title">DHCP Server on Router + Relay Agent</div><div class="card-sub">DORA: Discover → Offer → Request → ACK — always exclude static IPs first</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Exclusions First</label><p>Configure excluded addresses BEFORE creating the pool. Exclude router IPs, server IPs, printers — anything that should have a static IP. Exclusions are subtracted from the pool.</p></div>
+        <div class="mb"><label style="color:var(--teal)">ip helper-address</label><p>DHCP uses broadcasts which don't cross router boundaries. ip helper-address on the client-facing interface forwards DHCP broadcasts as unicast to the DHCP server.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">DHCP Server Configuration</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="cm">! Step 1: Exclude static IPs BEFORE creating pool</span>
+<span class="pr">R1(config)# </span><span class="kw">ip dhcp excluded-address</span> <span class="val">192.168.10.1 192.168.10.10</span>
+<span class="pr">R1(config)# </span><span class="kw">ip dhcp excluded-address</span> <span class="val">192.168.10.254</span>
+<span class="cm">! Step 2: Create pool</span>
+<span class="pr">R1(config)# </span><span class="kw">ip dhcp pool</span> <span class="val">VLAN10-POOL</span>
+<span class="pr">R1(config-dhcp)# </span><span class="kw">network</span> <span class="val">192.168.10.0 255.255.255.0</span>
+<span class="pr">R1(config-dhcp)# </span><span class="kw">default-router</span> <span class="val">192.168.10.1</span>
+<span class="pr">R1(config-dhcp)# </span><span class="kw">dns-server</span> <span class="val">8.8.8.8 8.8.4.4</span>
+<span class="pr">R1(config-dhcp)# </span><span class="kw">domain-name</span> <span class="val">company.local</span>
+<span class="pr">R1(config-dhcp)# </span><span class="kw">lease</span> <span class="val">7</span>
+<span class="cm">! DHCP Relay — when DHCP server is on a different subnet</span>
+<span class="pr">R1(config)# </span><span class="kw">interface</span> <span class="val">gi0/0</span>               <span class="cm">! client-facing interface</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ip helper-address</span> <span class="val">10.0.0.100</span>
+<span class="pr">R1# </span><span class="kw">show ip dhcp binding</span>
+<span class="pr">R1# </span><span class="kw">show ip dhcp pool</span>
+<span class="pr">R1# </span><span class="kw">show ip dhcp conflict</span>
+<span class="pr">R1# </span><span class="kw">clear ip dhcp binding *</span></code>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">DNS — Router as DNS Client & Static Hostname Mapping</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1(config)# </span><span class="kw">ip name-server</span> <span class="val">8.8.8.8 8.8.4.4</span>
+<span class="pr">R1(config)# </span><span class="kw">ip domain-name</span> <span class="val">company.local</span>
+<span class="cm">! Static hostname mapping — like a local hosts file</span>
+<span class="pr">R1(config)# </span><span class="kw">ip host</span> <span class="val">R2</span> <span class="val">10.0.0.2</span>
+<span class="pr">R1(config)# </span><span class="kw">ip host</span> <span class="val">fileserver</span> <span class="val">192.168.10.50</span>
+<span class="pr">R1# </span><span class="kw">show hosts</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">fileserver</span>                  <span class="cm">! test resolution</span></code>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ PORT SECURITY ════════ -->
+<section class="sec" id="portsec">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#2a1a00;">🛡</div><div><h2>Port Security & Hardening</h2><p>mac limiting, sticky mac, violation modes, errdisable recovery</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-sec">Security</span><div class="card-info"><div class="card-title">Port Security</div><div class="card-sub">Restrict MAC addresses on access ports — detect and respond to rogue devices</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="mg">
+        <div class="mb"><label style="color:var(--yellow)">Violation Modes</label><p>Protect: drop silently. Restrict: drop + counter + syslog. Shutdown (default): errdisable port + syslog. Use Restrict for visibility, Shutdown for strict security.</p></div>
+        <div class="mb"><label style="color:var(--teal)">Sticky MAC</label><p>Dynamically learns first MAC and saves to running-config. Best of both worlds — no manual entry, survives reloads if you save config. Most practical option in production.</p></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Port Security Configuration</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">SW1(config)# </span><span class="kw">interface</span> <span class="val">fa0/1</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport mode access</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport port-security</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport port-security maximum</span> <span class="val">2</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport port-security mac-address sticky</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport port-security violation restrict</span>
+<span class="cm">! Manual MAC instead of sticky</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">switchport port-security mac-address</span> <span class="val">0011.2233.4455</span>
+<span class="cm">! Recover errdisabled port</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">shutdown</span>
+<span class="pr">SW1(config-if)# </span><span class="kw">no shutdown</span>
+<span class="cm">! Auto-recovery global</span>
+<span class="pr">SW1(config)# </span><span class="kw">errdisable recovery cause psecure-violation</span>
+<span class="pr">SW1(config)# </span><span class="kw">errdisable recovery interval</span> <span class="val">300</span>
+<span class="pr">SW1# </span><span class="kw">show port-security interface</span> <span class="val">fa0/1</span>
+<span class="pr">SW1# </span><span class="kw">show port-security address</span></code>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ IPv6 ════════ -->
+<section class="sec" id="ipv6">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#001020;">🌐</div><div><h2>IPv6</h2><p>address types, EUI-64, NDP, static routes, OSPFv3</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-intf">IPv6</span><div class="card-info"><div class="card-title">IPv6 Configuration & Routing</div><div class="card-sub">128-bit, no broadcast, no NAT needed, NDP replaces ARP</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <table class="rt">
+        <tr><th>Type</th><th>Prefix</th><th>Purpose</th></tr>
+        <tr><td>Global Unicast</td><td>2000::/3</td><td>Internet-routable (like public IPv4)</td></tr>
+        <tr><td>Link-Local</td><td>FE80::/10</td><td>Auto-configured, same-link only, needed for routing</td></tr>
+        <tr><td>Unique Local</td><td>FC00::/7</td><td>Private IPv6 (like RFC 1918)</td></tr>
+        <tr><td>Multicast</td><td>FF00::/8</td><td>Replaces broadcast — FF02::1 = all nodes</td></tr>
+        <tr><td>Loopback</td><td>::1/128</td><td>Localhost</td></tr>
+      </table>
+      <div class="cmd"><div class="cmd-lbl">IPv6 Setup</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1(config)# </span><span class="kw">ipv6 unicast-routing</span>                  <span class="cm">! global enable</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ipv6 address</span> <span class="val">2001:db8:1::1/64</span>  <span class="cm">! manual</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ipv6 address</span> <span class="val">2001:db8:1::/64</span> <span class="kw">eui-64</span>  <span class="cm">! auto from MAC</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ipv6 enable</span>                       <span class="cm">! link-local only</span>
+<span class="pr">R1(config)# </span><span class="kw">ipv6 route ::/0 2001:db8::1</span>         <span class="cm">! default route</span>
+<span class="cm">! OSPFv3</span>
+<span class="pr">R1(config)# </span><span class="kw">ipv6 router ospf</span> <span class="val">1</span>
+<span class="pr">R1(config-rtr)# </span><span class="kw">router-id</span> <span class="val">1.1.1.1</span>
+<span class="pr">R1(config-if)# </span><span class="kw">ipv6 ospf</span> <span class="val">1</span> <span class="kw">area</span> <span class="val">0</span>
+<span class="pr">R1# </span><span class="kw">show ipv6 interface brief</span>
+<span class="pr">R1# </span><span class="kw">show ipv6 route</span>
+<span class="pr">R1# </span><span class="kw">show ipv6 neighbors</span>              <span class="cm">! NDP table — replaces ARP</span></code>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ WIRELESS ════════ -->
+<section class="sec" id="wireless">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#1a1000;">📶</div><div><h2>Wireless Concepts</h2><p>802.11 standards, WPA3, autonomous vs controller-based</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-info">Reference</span><div class="card-info"><div class="card-title">802.11 Standards & Security Reference</div><div class="card-sub">Wi-Fi generations, bands, speeds, security protocols</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <table class="rt">
+        <tr><th>Standard</th><th>Band</th><th>Max Speed</th><th>Notes</th></tr>
+        <tr><td>802.11a</td><td>5 GHz</td><td>54 Mbps</td><td>Legacy, less interference</td></tr>
+        <tr><td>802.11b</td><td>2.4 GHz</td><td>11 Mbps</td><td>Legacy, long range</td></tr>
+        <tr><td>802.11g</td><td>2.4 GHz</td><td>54 Mbps</td><td>Backward compat with b</td></tr>
+        <tr><td>802.11n (Wi-Fi 4)</td><td>2.4/5 GHz</td><td>600 Mbps</td><td>MIMO, channel bonding</td></tr>
+        <tr><td>802.11ac (Wi-Fi 5)</td><td>5 GHz</td><td>3.5 Gbps</td><td>MU-MIMO, beamforming</td></tr>
+        <tr><td>802.11ax (Wi-Fi 6)</td><td>2.4/5/6 GHz</td><td>9.6 Gbps</td><td>OFDMA, high density</td></tr>
+      </table>
+      <table class="rt" style="margin-top:8px;">
+        <tr><th>Security</th><th>Encryption</th><th>Status</th></tr>
+        <tr><td>WEP</td><td>RC4 40-bit</td><td style="color:var(--red)">Broken — never use</td></tr>
+        <tr><td>WPA</td><td>TKIP</td><td style="color:var(--red)">Deprecated</td></tr>
+        <tr><td>WPA2-Personal</td><td>AES-CCMP</td><td style="color:var(--yellow)">Acceptable for home</td></tr>
+        <tr><td>WPA2-Enterprise</td><td>AES + 802.1X/RADIUS</td><td style="color:var(--green)">Production standard</td></tr>
+        <tr><td>WPA3-Personal</td><td>SAE (Dragonfly)</td><td style="color:var(--green)">Recommended</td></tr>
+        <tr><td>WPA3-Enterprise</td><td>256-bit AES + 802.1X</td><td style="color:var(--green)">Best available</td></tr>
+      </table>
+    </div></div>
+  </div>
+</section>
+
+<!-- ════════ TROUBLESHOOT ════════ -->
+<section class="sec" id="tsht">
+  <div class="sec-hdr"><div class="sec-ico" style="background:#2a0a0a;">🔍</div><div><h2>Troubleshooting Methodology</h2><p>bottom-up layer approach, show commands, debug, connectivity tests</p></div></div>
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-exec">Method</span><div class="card-info"><div class="card-title">Layer-by-Layer Troubleshooting Workflow</div><div class="card-sub">Always start at L1 and work up — don't skip layers</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="flow">
+        <div class="fstep"><div><div class="ft">L1 Physical — cable in? LED on? "no shutdown" done?</div><div class="fc">show interfaces gi0/0 | include line protocol<br>show interfaces status</div></div></div>
+        <div class="fstep"><div><div class="ft">L2 Data Link — correct VLAN? trunk up? STP blocking?</div><div class="fc">show vlan brief | show interfaces trunk | show spanning-tree</div></div></div>
+        <div class="fstep"><div><div class="ft">L3 Network — IP configured? route exists? ARP resolved?</div><div class="fc">show ip interface brief | show ip route | show arp</div></div></div>
+        <div class="fstep"><div><div class="ft">Test connectivity step by step</div><div class="fc">ping 127.0.0.1 → ping own IP → ping gateway → ping remote → traceroute</div></div></div>
+        <div class="fstep"><div><div class="ft">Check ACLs, NAT, or firewall blocking traffic?</div><div class="fc">show access-lists | show ip nat translations | show ip interface gi0/0</div></div></div>
+      </div>
+      <div class="cmd"><div class="cmd-lbl">Essential Troubleshooting Commands</div><button class="cbtn" onclick="cp(this)">copy</button>
+        <code><span class="pr">R1# </span><span class="kw">ping</span> <span class="val">192.168.1.1</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">192.168.1.1</span> <span class="kw">source</span> <span class="val">192.168.2.1</span>     <span class="cm">! specify source</span>
+<span class="pr">R1# </span><span class="kw">ping</span> <span class="val">192.168.1.1</span> <span class="kw">repeat</span> <span class="val">100</span>              <span class="cm">! stress test</span>
+<span class="pr">R1# </span><span class="kw">traceroute</span> <span class="val">8.8.8.8</span>
+<span class="pr">R1# </span><span class="kw">show cdp neighbors detail</span>                <span class="cm">! discover neighbor IPs</span>
+<span class="pr">R1# </span><span class="kw">show arp</span>
+<span class="pr">SW1# </span><span class="kw">show mac address-table dynamic</span>
+<span class="cm">! Debug — CAREFUL, always stop after use</span>
+<span class="pr">R1# </span><span class="kw">terminal monitor</span>                         <span class="cm">! see debug output over SSH</span>
+<span class="pr">R1# </span><span class="kw">debug ip icmp</span>
+<span class="pr">R1# </span><span class="kw">debug ip ospf events</span>
+<span class="pr">R1# </span><span class="kw">undebug all</span>                               <span class="cm">! ALWAYS stop debugging!</span>
+<span class="pr">R1# </span><span class="kw">show processes cpu</span>
+<span class="pr">R1# </span><span class="kw">show logging</span></code>
+      </div>
+      <div class="tip">Always run "undebug all" after any debug. "debug ip packet" on a live router under heavy load can spike CPU to 100% and crash the device.</div>
+    </div></div>
+  </div>
+
+  <div class="card" onclick="tog(this)">
+    <div class="card-hdr"><span class="badge b-exec">Quick Ref</span><div class="card-info"><div class="card-title">Daily Quick Reference — Commands You Run Every Shift</div><div class="card-sub">The commands every network engineer keeps memorized</div></div><span class="chev">▶</span></div>
+    <div class="cbody"><div class="ccontent">
+      <div class="qg">
+        <div class="qc"><div class="qcmd">show ip int brief</div><div class="qdesc">All interfaces, IPs and status</div></div>
+        <div class="qc"><div class="qcmd">show ip route</div><div class="qdesc">Full routing table</div></div>
+        <div class="qc"><div class="qcmd">show run | section ospf</div><div class="qdesc">Filter config by keyword</div></div>
+        <div class="qc"><div class="qcmd">show run int gi0/0</div><div class="qdesc">Config of one interface</div></div>
+        <div class="qc"><div class="qcmd">show vlan brief</div><div class="qdesc">All VLANs and port assignments</div></div>
+        <div class="qc"><div class="qcmd">show interfaces trunk</div><div class="qdesc">Trunks, native VLAN, allowed VLANs</div></div>
+        <div class="qc"><div class="qcmd">show ip ospf neighbor</div><div class="qdesc">OSPF adjacency — should be Full</div></div>
+        <div class="qc"><div class="qcmd">show ip nat translations</div><div class="qdesc">Active NAT/PAT sessions</div></div>
+        <div class="qc"><div class="qcmd">show access-lists</div><div class="qdesc">ACLs with hit counters</div></div>
+        <div class="qc"><div class="qcmd">show spanning-tree</div><div class="qdesc">STP state, root bridge, port roles</div></div>
+        <div class="qc"><div class="qcmd">show cdp neighbors detail</div><div class="qdesc">Directly connected device IPs</div></div>
+        <div class="qc"><div class="qcmd">show ip dhcp binding</div><div class="qdesc">Active leases — IP to MAC</div></div>
+        <div class="qc"><div class="qcmd">show port-security</div><div class="qdesc">Port security status all ports</div></div>
+        <div class="qc"><div class="qcmd">show version</div><div class="qdesc">IOS version, uptime, memory</div></div>
+        <div class="qc"><div class="qcmd">copy run start</div><div class="qdesc">Save running config (write)</div></div>
+        <div class="qc"><div class="qcmd">show logging</div><div class="qdesc">Syslog buffer — see past errors</div></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<script>
+// ── THEME ──
+const html=document.documentElement,chk=document.getElementById('themeChk');
+const saved=localStorage.getItem('nr-theme')||'dark';
+html.setAttribute('data-theme',saved);
+chk.checked=(saved==='light');
+chk.addEventListener('change',()=>{
+  const t=chk.checked?'light':'dark';
+  html.setAttribute('data-theme',t);
+  localStorage.setItem('nr-theme',t);
+});
+
+// ── TOGGLE CARD ──
+function tog(card){
+  const b=card.querySelector('.cbody'),o=b.classList.contains('open');
+  b.classList.toggle('open',!o);card.classList.toggle('open',!o);
+}
+
+// ── COPY ──
+function cp(btn){
+  const c=btn.closest('.cmd').querySelector('code');
+  const txt=c.innerText.split('\n').map(l=>l.replace(/^[^\#$>]*[#$>]\s*/,'').replace(/\s*!.*$/,'').trim()).filter(l=>l&&!l.startsWith('!')).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{btn.textContent='copied!';setTimeout(()=>btn.textContent='copy',1600);});
+}
+
+// ── SEARCH ──
+document.getElementById('search').addEventListener('input',function(){
+  const q=this.value.toLowerCase().trim();
+  document.querySelectorAll('.sec').forEach(sec=>{
+    const cards=sec.querySelectorAll('.card');let any=false;
+    cards.forEach(card=>{
+      const m=!q||card.textContent.toLowerCase().includes(q);
+      card.classList.toggle('hidden',!m);if(m)any=true;
+    });
+    sec.classList.toggle('hidden',!any);
+  });
+});
+</script>
+</body>
+</html>
